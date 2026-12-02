@@ -5,370 +5,171 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Heavy Metal Pollution Indices | SIH 2025 – Statement 25067</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<!-- Leaflet: open-source interactive map library (no API key needed) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  /* ── TOKENS ───────────────────────────────────────────── */
-  :root {
-    --navy:    #0B1F33;
-    --navy2:   #0F2A44;
-    --teal:    #00AFCC;
-    --teal2:   #007A8F;
-    --amber:   #F59E0B;
-    --red:     #EF4444;
-    --green:   #22C55E;
-    --white:   #F0F4F8;
-    --muted:   #8BA3B8;
-    --card:    #112236;
-    --border:  #1E3A55;
-    --font-h:  'Space Grotesk', sans-serif;
-    --font-b:  'Inter', sans-serif;
-    --font-m:  'Space Mono', monospace;
-  }
-  /* ── RESET ───────────────────────────────────────────── */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--navy);
-    color: var(--white);
-    font-family: var(--font-b);
-    font-size: 15px;
-    line-height: 1.6;
-  }
-  a { color: var(--teal); text-decoration: none; }
-  /* ── NAV ─────────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 100;
-    background: rgba(11,31,51,.92);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 2rem; height: 56px;
-  }
-  .nav-brand {
-    font-family: var(--font-h); font-weight: 700;
-    font-size: 1rem; color: var(--teal); letter-spacing: .5px;
-    display: flex; align-items: center; gap: .5rem;
-  }
-  .nav-brand span { color: var(--white); font-weight: 400; font-size:.85rem; }
-  .nav-links { display: flex; gap: 1.5rem; }
-  .nav-links a {
-    font-size: .82rem; color: var(--muted); font-weight: 500;
-    transition: color .2s;
-  }
-  .nav-links a:hover { color: var(--white); }
-  /* ── HERO ────────────────────────────────────────────── */
-  .hero {
-    position: relative; overflow: hidden;
-    padding: 5rem 2rem 4rem;
-    text-align: center;
-    background: radial-gradient(ellipse 80% 60% at 50% 0%, #0E3356 0%, var(--navy) 70%);
-    border-bottom: 1px solid var(--border);
-  }
-  .hero-badge {
-    display: inline-block;
-    font-family: var(--font-m); font-size: .7rem;
-    color: var(--teal); background: rgba(0,175,204,.1);
-    border: 1px solid rgba(0,175,204,.3);
-    padding: .3rem .8rem; border-radius: 2rem; margin-bottom: 1.5rem;
-    letter-spacing: .8px;
-  }
-  .hero h1 {
-    font-family: var(--font-h); font-size: clamp(1.8rem,4vw,3rem);
-    font-weight: 700; line-height: 1.15;
-    max-width: 740px; margin: 0 auto .9rem;
-  }
-  .hero h1 em { color: var(--teal); font-style: normal; }
-  .hero p {
-    color: var(--muted); max-width: 560px; margin: 0 auto 2rem;
-    font-size: .95rem;
-  }
-  .hero-cta {
-    display: inline-flex; gap: .75rem; flex-wrap: wrap; justify-content: center;
-  }
-  .btn {
-    padding: .6rem 1.4rem; border-radius: 6px;
-    font-family: var(--font-h); font-size: .85rem; font-weight: 600;
-    cursor: pointer; transition: all .2s; border: none;
-  }
-  .btn-primary { background: var(--teal); color: var(--navy); }
-  .btn-primary:hover { background: #00CCEE; }
-  .btn-outline { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
-  .btn-outline:hover { background: rgba(0,175,204,.1); }
-  /* floating molecules */
-  .mol {
-    position: absolute; border-radius: 50%; opacity: .05;
-    background: var(--teal); pointer-events: none;
-    animation: float 8s ease-in-out infinite;
-  }
-  @keyframes float {
-    0%,100% { transform: translateY(0) scale(1); }
-    50%      { transform: translateY(-18px) scale(1.05); }
-  }
-  /* ── INDEX CARDS (HERO STATS) ─────────────────────────── */
-  .index-strip {
-    display: flex; flex-wrap: wrap; gap: .6rem;
-    justify-content: center; margin-top: 2.5rem;
-  }
-  .index-chip {
-    font-family: var(--font-m); font-size: .72rem;
-    background: var(--card); border: 1px solid var(--border);
-    padding: .35rem .75rem; border-radius: 4px; color: var(--teal);
-  }
-  /* ── SECTION HELPERS ─────────────────────────────────── */
-  section { padding: 3rem 2rem; }
-  .container { max-width: 1060px; margin: 0 auto; }
-  .section-label {
-    font-family: var(--font-m); font-size: .7rem;
-    color: var(--teal); letter-spacing: 1.5px; text-transform: uppercase;
-    margin-bottom: .4rem;
-  }
-  .section-title {
-    font-family: var(--font-h); font-size: 1.5rem; font-weight: 700;
-    margin-bottom: .5rem;
-  }
-  .section-sub { color: var(--muted); font-size: .88rem; margin-bottom: 2rem; }
-  /* ── TABS ────────────────────────────────────────────── */
-  .tabs { display: flex; gap: .3rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-  .tab {
-    padding: .5rem 1.1rem; border-radius: 6px;
-    font-family: var(--font-h); font-size: .82rem; font-weight: 600;
-    cursor: pointer; border: 1px solid var(--border);
-    background: transparent; color: var(--muted); transition: all .2s;
-  }
-  .tab.active { background: var(--teal); color: var(--navy); border-color: var(--teal); }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-  /* ── METAL TABLE INPUT ────────────────────────────────── */
-  .metal-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: .75rem; margin-bottom: 1.5rem;
-  }
-  .metal-row {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 8px; padding: .75rem 1rem;
-    display: flex; flex-direction: column; gap: .35rem;
-  }
-  .metal-row label {
-    font-family: var(--font-h); font-size: .8rem; font-weight: 600;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .metal-row label .std {
-    font-family: var(--font-m); font-size: .65rem; color: var(--muted);
-  }
-  .metal-row input {
-    background: var(--navy); border: 1px solid var(--border);
-    color: var(--white); font-family: var(--font-m); font-size: .88rem;
-    padding: .4rem .6rem; border-radius: 4px; width: 100%;
-    outline: none; transition: border .2s;
-  }
-  .metal-row input:focus { border-color: var(--teal); }
-  .metal-row .unit { font-size: .65rem; color: var(--muted); text-align: right; }
-  /* ── RESULTS ─────────────────────────────────────────── */
-  .results-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: .75rem; margin-top: 1.5rem;
-  }
-  .result-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 8px; padding: 1.1rem 1.2rem;
-    position: relative; overflow: hidden;
-  }
-  .result-card::before {
-    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-    background: var(--teal);
-  }
-  .result-card.level-low::before  { background: var(--green); }
-  .result-card.level-med::before  { background: var(--amber); }
-  .result-card.level-high::before { background: #F97316; }
-  .result-card.level-crit::before { background: var(--red); }
-  .result-card h4 {
-    font-family: var(--font-m); font-size: .68rem; color: var(--muted);
-    text-transform: uppercase; letter-spacing: 1px; margin-bottom: .3rem;
-  }
-  .result-value {
-    font-family: var(--font-h); font-size: 2rem; font-weight: 700;
-    line-height: 1;
-  }
-  .result-card.level-low  .result-value { color: var(--green); }
-  .result-card.level-med  .result-value { color: var(--amber); }
-  .result-card.level-high .result-value { color: #F97316; }
-  .result-card.level-crit .result-value { color: var(--red); }
-  .result-status {
-    font-size: .75rem; font-weight: 600; margin-top: .3rem;
-    font-family: var(--font-h);
-  }
-  .result-card.level-low  .result-status { color: var(--green); }
-  .result-card.level-med  .result-status { color: var(--amber); }
-  .result-card.level-high .result-status { color: #F97316; }
-  .result-card.level-crit .result-status { color: var(--red); }
-  /* gauge */
-  .gauge-wrap {
-    display: flex; justify-content: center; margin: 1.5rem 0;
-  }
-  .gauge-svg { width: 200px; height: 130px; }
-  .gauge-track { fill: none; stroke: var(--border); stroke-width: 16; }
-  .gauge-fill  { fill: none; stroke-width: 16; stroke-linecap: round;
-    transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1), stroke .5s; }
-  /* chart canvas */
-  .chart-wrap {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 8px; padding: 1rem; margin-top: 1rem;
-  }
-  .chart-wrap canvas { max-height: 280px; }
-  /* chart rows (two charts side by side) */
-  .chart-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-top:1rem}
-  .chart-row .chart-wrap{margin-top:0}
-  .chart-title{font-family:var(--font-h);font-size:.9rem;margin-bottom:.5rem}
-  /* site map (Leaflet) */
-  .map-box{height:380px;border-radius:6px;border:1px solid var(--border);background:var(--navy)}
-  .leaflet-container{font-family:var(--font-b)}
-  .leaflet-popup-content{margin:10px 14px;line-height:1.5;font-size:.8rem}
-  .leaflet-popup-content b{font-family:var(--font-h)}
-  /* ── FORMULA BOX ─────────────────────────────────────── */
-  .formula-box {
-    background: rgba(0,175,204,.05);
-    border: 1px solid rgba(0,175,204,.2);
-    border-radius: 6px; padding: .75rem 1rem;
-    font-family: var(--font-m); font-size: .78rem;
-    color: var(--teal); margin-bottom: 1rem; line-height: 1.8;
-  }
-  .formula-box strong { color: var(--white); }
-  /* ── CLASSIFICATION TABLE ────────────────────────────── */
-  .ref-section { background: var(--navy2); }
-  table { width: 100%; border-collapse: collapse; font-size: .83rem; }
-  thead th {
-    font-family: var(--font-h); font-size: .72rem; letter-spacing: .5px;
-    text-transform: uppercase; padding: .65rem .9rem;
-    background: var(--card); color: var(--muted); text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-  tbody tr { border-bottom: 1px solid var(--border); }
-  tbody tr:hover { background: var(--card); }
-  tbody td { padding: .6rem .9rem; }
-  .dot {
-    display: inline-block; width: 9px; height: 9px;
-    border-radius: 50%; margin-right: 6px;
-  }
-  /* ── METALS INFO CARDS ─────────────────────────────────── */
-  .info-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: .75rem; margin-top: 1.5rem;
-  }
-  .info-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 8px; padding: 1rem 1.2rem;
-  }
-  .info-card h4 {
-    font-family: var(--font-h); font-weight: 600; font-size: .88rem;
-    margin-bottom: .4rem; color: var(--teal);
-  }
-  .info-card p { font-size: .78rem; color: var(--muted); line-height: 1.5; }
-  /* ── ABOUT ────────────────────────────────────────────── */
-  .about-wrap {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
-    align-items: start;
-  }
-  @media (max-width: 640px) {
-    .about-wrap { grid-template-columns: 1fr; }
-    .nav-links { display: none; }
-  }
-  /* ── FOOTER ──────────────────────────────────────────── */
-  footer {
-    background: var(--navy2); border-top: 1px solid var(--border);
-    padding: 1.5rem 2rem; text-align: center;
-    font-size: .75rem; color: var(--muted);
-    font-family: var(--font-m);
-  }
-  footer span { color: var(--teal); }
-  /* ── MISC ─────────────────────────────────────────────── */
-  .calc-btn {
-    background: var(--teal); color: var(--navy);
-    padding: .65rem 1.8rem; border: none; border-radius: 6px;
-    font-family: var(--font-h); font-size: .9rem; font-weight: 700;
-    cursor: pointer; transition: all .2s; margin-top: .5rem;
-  }
-  .calc-btn:hover { background: #00CCEE; transform: translateY(-1px); }
-  .reset-btn {
-    background: transparent; color: var(--muted);
-    padding: .65rem 1.2rem; border: 1px solid var(--border); border-radius: 6px;
-    font-family: var(--font-h); font-size: .85rem; font-weight: 500;
-    cursor: pointer; transition: all .2s; margin-top: .5rem; margin-left: .5rem;
-  }
-  .reset-btn:hover { color: var(--white); border-color: var(--muted); }
-  /* ── HEATMAP ──────────────────────────────────────────── */
-  .heat{margin-top:1rem;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;overflow-x:auto}
-  .heat h3{font-family:var(--font-h);font-size:1rem}
-  .heat p{font-size:.78rem;color:var(--muted);margin:.2rem 0 .8rem}
-  .heat table{border-collapse:separate;border-spacing:3px;width:auto;min-width:100%}
-  .heat th{background:none;border:0;padding:.2rem .4rem;text-align:center;color:var(--muted);font-family:var(--font-m);font-size:.72rem}
-  .heat th.site,.heat td.site{text-align:left;font-weight:600;color:var(--white);white-space:nowrap;padding:.2rem .6rem .2rem 0}
-  .heat td.cell{text-align:center;font-family:var(--font-m);font-size:.75rem;color:#fff;border-radius:4px;padding:.45rem .5rem;min-width:52px}
-  .heat td.cell.na{background:var(--navy);color:var(--muted)}
-  .heat tbody tr:hover{background:none}
-  .legend{display:flex;gap:.9rem;flex-wrap:wrap;margin-top:.8rem;font-size:.75rem;color:var(--muted)}
-  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
-  .hidden { display: none; }
-  .divider { height: 1px; background: var(--border); margin: 2rem 0; }
-  .note { font-size: .75rem; color: var(--muted); margin-top: .5rem; }
-  .tip {
-    background: rgba(245,158,11,.07); border: 1px solid rgba(245,158,11,.2);
-    border-radius: 6px; padding: .6rem .9rem; font-size: .78rem;
-    color: var(--amber); margin-bottom: 1rem;
-  }
-  .tip b { color: #FCD34D; }
+  :root { --navy:#0B1F33; --navy2:#0F2A44; --teal:#00AFCC; --amber:#F59E0B; --red:#EF4444; --green:#22C55E; --white:#F0F4F8; --muted:#8BA3B8; --card:#112236; --border:#1E3A55;
+    --font-h:'Space Grotesk',sans-serif; --font-b:'Inter',sans-serif; --font-m:'Space Mono',monospace; }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--navy); color:var(--white); font-family:var(--font-b); font-size:15px; line-height:1.6; }
+  a { color:var(--teal); text-decoration:none; }
+  /* nav */
+  nav { position:sticky; top:0; z-index:1100; background:rgba(11,31,51,.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 2rem; height:56px; }
+  .nav-brand { font-family:var(--font-h); font-weight:700; font-size:1rem; color:var(--teal); letter-spacing:.5px; display:flex; align-items:center; gap:.5rem; }
+  .nav-brand span { color:var(--white); font-weight:400; font-size:.85rem; }
+  .nav-links { display:flex; align-items:center; gap:1.5rem; }
+  .nav-links a { font-size:.82rem; color:var(--muted); font-weight:500; transition:color .2s; }
+  .nav-links a:hover { color:var(--white); }
+  #api-status { font-family:var(--font-m); font-size:.72rem; color:var(--muted); }
+  /* hero */
+  .hero { position:relative; overflow:hidden; padding:5rem 2rem 4rem; text-align:center; background:radial-gradient(ellipse 80% 60% at 50% 0%,#0E3356 0%,var(--navy) 70%); border-bottom:1px solid var(--border); }
+  .hero-badge { display:inline-block; font-family:var(--font-m); font-size:.7rem; color:var(--teal); background:rgba(0,175,204,.1); border:1px solid rgba(0,175,204,.3); padding:.3rem .8rem; border-radius:2rem; margin-bottom:1.5rem; letter-spacing:.8px; }
+  .hero h1 { font-family:var(--font-h); font-size:clamp(1.8rem,4vw,3rem); font-weight:700; line-height:1.15; max-width:740px; margin:0 auto .9rem; }
+  .hero h1 em { color:var(--teal); font-style:normal; }
+  .hero p { color:var(--muted); max-width:560px; margin:0 auto 2rem; font-size:.95rem; }
+  .hero-cta { display:inline-flex; gap:.75rem; flex-wrap:wrap; justify-content:center; }
+  .btn { padding:.6rem 1.4rem; border-radius:6px; font-family:var(--font-h); font-size:.85rem; font-weight:600; transition:all .2s; }
+  .btn-primary { background:var(--teal); color:var(--navy); }
+  .btn-primary:hover { background:#00CCEE; }
+  .btn-outline { color:var(--teal); border:1px solid var(--teal); }
+  .btn-outline:hover { background:rgba(0,175,204,.1); }
+  .mol { position:absolute; border-radius:50%; opacity:.05; background:var(--teal); pointer-events:none; animation:float 8s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-18px) scale(1.05); } }
+  .index-strip { display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin-top:2.5rem; }
+  .index-chip { font-family:var(--font-m); font-size:.72rem; background:var(--card); border:1px solid var(--border); padding:.35rem .75rem; border-radius:4px; color:var(--teal); }
+  /* sections */
+  section { padding:3rem 2rem; }
+  .container { max-width:1060px; margin:0 auto; }
+  .section-label { font-family:var(--font-m); font-size:.7rem; color:var(--teal); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:.4rem; }
+  .section-title { font-family:var(--font-h); font-size:1.5rem; font-weight:700; margin-bottom:.5rem; }
+  .section-sub { color:var(--muted); font-size:.88rem; margin-bottom:2rem; }
+  .tabs { display:flex; gap:.3rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .tab { padding:.5rem 1.1rem; border-radius:6px; font-family:var(--font-h); font-size:.82rem; font-weight:600; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--muted); transition:all .2s; }
+  .tab.active { background:var(--teal); color:var(--navy); border-color:var(--teal); }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+  /* inputs */
+  .metal-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:.75rem; margin-bottom:1.5rem; }
+  .metal-row { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:.75rem 1rem; display:flex; flex-direction:column; gap:.35rem; }
+  .metal-row label { font-family:var(--font-h); font-size:.8rem; font-weight:600; display:flex; justify-content:space-between; align-items:center; }
+  .metal-row label .std { font-family:var(--font-m); font-size:.65rem; color:var(--muted); }
+  .metal-row input { background:var(--navy); border:1px solid var(--border); color:var(--white); font-family:var(--font-m); font-size:.88rem; padding:.4rem .6rem; border-radius:4px; width:100%; outline:none; transition:border .2s; }
+  .metal-row input:focus { border-color:var(--teal); }
+  .metal-row .unit { font-size:.65rem; color:var(--muted); text-align:right; }
+  /* results */
+  .results-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.75rem; margin-top:1.5rem; }
+  .result-card { --c:var(--teal); background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1.1rem 1.2rem; position:relative; overflow:hidden; }
+  .result-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c); }
+  .result-card.level-low { --c:var(--green); } .result-card.level-med { --c:var(--amber); } .result-card.level-high { --c:#F97316; } .result-card.level-crit { --c:var(--red); }
+  .result-card h4 { font-family:var(--font-m); font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:.3rem; }
+  .result-value { font-family:var(--font-h); font-size:2rem; font-weight:700; line-height:1; }
+  .result-status { font-size:.75rem; font-weight:600; margin-top:.3rem; font-family:var(--font-h); }
+  .result-card[class*="level-"] :is(.result-value,.result-status) { color:var(--c); }
+  .gauge-wrap { display:flex; justify-content:center; margin:1.5rem 0; }
+  .gauge-svg { width:200px; height:130px; }
+  .gauge-track { fill:none; stroke:var(--border); stroke-width:16; }
+  .gauge-fill { fill:none; stroke-width:16; stroke-linecap:round; transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1),stroke .5s; }
+  .chart-wrap { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem; margin-top:1rem; }
+  .chart-wrap canvas { max-height:280px; }
+  .chart-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1rem; margin-top:1rem; }
+  .chart-row .chart-wrap { margin-top:0; }
+  .chart-title { font-family:var(--font-h); font-size:.9rem; margin-bottom:.5rem; }
+  .map-box { height:380px; border-radius:6px; border:1px solid var(--border); background:var(--navy); }
+  .leaflet-container { font-family:var(--font-b); }
+  .leaflet-popup-content { margin:10px 14px; line-height:1.5; font-size:.8rem; }
+  .leaflet-popup-content b { font-family:var(--font-h); }
+  .formula-box { background:rgba(0,175,204,.05); border:1px solid rgba(0,175,204,.2); border-radius:6px; padding:.75rem 1rem; font-family:var(--font-m); font-size:.78rem; color:var(--teal); margin-bottom:1rem; line-height:1.8; }
+  .formula-box strong { color:var(--white); }
+  /* tables */
+  .ref-section { background:var(--navy2); }
+  table { width:100%; border-collapse:collapse; font-size:.83rem; }
+  thead th { font-family:var(--font-h); font-size:.72rem; letter-spacing:.5px; text-transform:uppercase; padding:.65rem .9rem; background:var(--card); color:var(--muted); text-align:left; border-bottom:1px solid var(--border); }
+  tbody tr { border-bottom:1px solid var(--border); }
+  tbody tr:hover { background:var(--card); }
+  tbody td { padding:.6rem .9rem; }
+  .mono { font-family:var(--font-m); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  .info-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:.75rem; margin-top:1.5rem; }
+  .info-card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem 1.2rem; }
+  .info-card h4 { font-family:var(--font-h); font-weight:600; font-size:.88rem; margin-bottom:.4rem; color:var(--teal); }
+  .info-card p { font-size:.78rem; color:var(--muted); line-height:1.5; }
+  .about-wrap { display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:start; }
+  .ix-row { display:flex; align-items:center; gap:.75rem; padding:.6rem .9rem; background:var(--card); border:1px solid var(--border); border-radius:6px; }
+  .ix-row b { color:var(--teal); font-family:var(--font-m); font-size:.75rem; min-width:40px; font-weight:400; }
+  .ix-row span { font-size:.8rem; color:var(--muted); }
+  @media (max-width:640px) { .about-wrap { grid-template-columns:1fr; } .nav-links a { display:none; } }
+  footer { background:var(--navy2); border-top:1px solid var(--border); padding:1.5rem 2rem; text-align:center; font-size:.75rem; color:var(--muted); font-family:var(--font-m); }
+  footer span { color:var(--teal); }
+  .calc-btn { background:var(--teal); color:var(--navy); padding:.65rem 1.8rem; border:none; border-radius:6px; font-family:var(--font-h); font-size:.9rem; font-weight:700; cursor:pointer; transition:all .2s; margin-top:.5rem; }
+  .calc-btn:hover { background:#00CCEE; transform:translateY(-1px); }
+  .reset-btn { background:transparent; color:var(--muted); padding:.65rem 1.2rem; border:1px solid var(--border); border-radius:6px; font-family:var(--font-h); font-size:.85rem; font-weight:500; cursor:pointer; transition:all .2s; margin-top:.5rem; margin-left:.5rem; }
+  .reset-btn:hover { color:var(--white); border-color:var(--muted); }
+  /* heatmap */
+  .heat { margin-top:1rem; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem; overflow-x:auto; }
+  .heat h3 { font-family:var(--font-h); font-size:1rem; }
+  .heat p { font-size:.78rem; color:var(--muted); margin:.2rem 0 .8rem; }
+  .heat table { border-collapse:separate; border-spacing:3px; width:auto; min-width:100%; }
+  .heat th { background:none; border:0; padding:.2rem .4rem; text-align:center; color:var(--muted); font-family:var(--font-m); font-size:.72rem; }
+  .heat td.site { text-align:left; font-weight:600; white-space:nowrap; padding:.2rem .6rem .2rem 0; }
+  .heat td.cell { text-align:center; font-family:var(--font-m); font-size:.75rem; color:#fff; border-radius:4px; padding:.45rem .5rem; min-width:52px; }
+  .heat td.cell.na { background:var(--navy); color:var(--muted); }
+  .heat tbody tr:hover { background:none; }
+  .legend { display:flex; gap:.9rem; flex-wrap:wrap; margin-top:.8rem; font-size:.75rem; color:var(--muted); }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
+  .hidden { display:none; }
+  .divider { height:1px; background:var(--border); margin:2rem 0; }
+  .note { font-size:.75rem; color:var(--muted); margin-top:.5rem; }
+  .tip { background:rgba(245,158,11,.07); border:1px solid rgba(245,158,11,.2); border-radius:6px; padding:.6rem .9rem; font-size:.78rem; color:var(--amber); margin-bottom:1rem; }
+  .tip b { color:#FCD34D; }
+  /* export buttons */
+  .export-bar { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin:0 0 1rem; }
+  .export-bar .lbl { font-family:var(--font-m); font-size:.68rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-right:.3rem; }
+  .exp-btn { background:transparent; color:var(--teal); border:1px solid var(--teal); border-radius:5px; padding:.35rem .8rem; font-family:var(--font-h); font-size:.75rem; font-weight:600; cursor:pointer; transition:all .2s; }
+  .exp-btn:hover { background:rgba(0,175,204,.12); }
+  .exp-btn:disabled { opacity:.5; cursor:wait; }
+  .exp-mini { position:absolute; top:8px; right:8px; z-index:500; padding:.2rem .55rem; font-size:.68rem; background:rgba(11,31,51,.85); }
 </style>
 </head>
 <body>
-<!-- ── NAV ─────────────────────────────────────────────── -->
 <nav>
-  <div class="nav-brand">
-    ◈ HMPIx <span>Heavy Metal Pollution Indices</span>
-  </div>
+  <div class="nav-brand">◈ HMPIx <span>Heavy Metal Pollution Indices</span></div>
   <div class="nav-links">
-    <a href="#calculator">Calculator</a>
-    <a href="#dataset">Dataset</a>
-    <span id="api-status" style="font-family:var(--font-m); font-size:.72rem; color:var(--muted)">● API: checking…</span>
-    <a href="#reference">Reference</a>
-    <a href="#metals">Metals</a>
-    <a href="#about">About</a>
+    <a href="#calculator">Calculator</a><a href="#dataset">Dataset</a><a href="#reference">Reference</a><a href="#metals">Metals</a><a href="#about">About</a>
+    <span id="api-status">● API: checking…</span>
   </div>
 </nav>
-<!-- ── HERO ────────────────────────────────────────────── -->
+
 <section class="hero">
-  <div class="mol" style="width:300px;height:300px;top:-80px;left:-60px;animation-delay:0s"></div>
+  <div class="mol" style="width:300px;height:300px;top:-80px;left:-60px"></div>
   <div class="mol" style="width:180px;height:180px;top:20px;right:40px;animation-delay:3s"></div>
   <div class="mol" style="width:80px;height:80px;bottom:20px;left:30%;animation-delay:1.5s"></div>
   <div class="hero-badge">SIH 2025 — Problem Statement 25067</div>
-  <h1>Design & Development of<br/><em>Heavy Metal Pollution Indices</em></h1>
+  <h1>Design &amp; Development of<br/><em>Heavy Metal Pollution Indices</em></h1>
   <p>A scientific tool to quantify, classify, and visualize heavy metal contamination in water and soil using established environmental indices.</p>
   <div class="hero-cta">
     <a href="#calculator" class="btn btn-primary">Open Calculator</a>
     <a href="#reference" class="btn btn-outline">View Classifications</a>
   </div>
   <div class="index-strip">
-    <div class="index-chip">HPI — Water Pollution</div>
-    <div class="index-chip">Nemerow Index</div>
-    <div class="index-chip">Igeo — Geoaccumulation</div>
-    <div class="index-chip">CF — Contamination Factor</div>
-    <div class="index-chip">PLI — Pollution Load</div>
-    <div class="index-chip">RI — Ecological Risk</div>
+    <div class="index-chip">HPI — Water Pollution</div><div class="index-chip">Nemerow Index</div><div class="index-chip">Igeo — Geoaccumulation</div>
+    <div class="index-chip">CF — Contamination Factor</div><div class="index-chip">PLI — Pollution Load</div><div class="index-chip">RI — Ecological Risk</div>
   </div>
 </section>
-<!-- ── CALCULATOR ───────────────────────────────────────── -->
+
 <section id="calculator">
 <div class="container">
   <div class="section-label">Interactive Tool</div>
   <div class="section-title">Pollution Index Calculator</div>
   <div class="section-sub">Enter measured concentrations of heavy metals in your sample. All calculations follow internationally accepted environmental standards.</div>
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('water')">💧 Water Quality (HPI &amp; Nemerow)</button>
-    <button class="tab" onclick="switchTab('soil')">🌍 Soil/Sediment (Igeo, CF, PLI, RI)</button>
+    <button class="tab active" onclick="tabs(this,'tab-water')">💧 Water Quality (HPI &amp; Nemerow)</button>
+    <button class="tab" onclick="tabs(this,'tab-soil')">🌍 Soil/Sediment (Igeo, CF, PLI, RI)</button>
   </div>
-  <!-- ── WATER TAB ──────────────────────────────────────── -->
+
   <div id="tab-water" class="tab-panel active">
     <div class="formula-box">
       <strong>Heavy Metal Pollution Index (HPI)</strong><br/>
@@ -378,23 +179,16 @@
     </div>
     <div class="tip"><b>Tip:</b> Leave any metal blank to exclude it from the calculation. Values in mg/L. Standard limits from WHO / BIS IS 10500.</div>
     <div class="metal-grid" id="water-inputs"></div>
-    <div>
-      <button class="calc-btn" onclick="calcWater()">Calculate Indices</button>
-      <button class="reset-btn" onclick="resetWater()">Reset</button>
-    </div>
+    <div><button class="calc-btn" onclick="calcWater()">Calculate Indices</button><button class="reset-btn" onclick="resetWater()">Reset</button></div>
     <div id="water-results" class="hidden">
       <div class="divider"></div>
       <div class="section-label">Results</div>
-      <!-- Gauge -->
       <div class="gauge-wrap">
         <svg class="gauge-svg" viewBox="0 0 200 120">
           <path class="gauge-track" d="M 20 100 A 80 80 0 0 1 180 100" />
-          <path class="gauge-fill" id="gauge-path" d="M 20 100 A 80 80 0 0 1 180 100"
-            stroke-dasharray="251" stroke-dashoffset="251" stroke="var(--teal)" />
-          <text id="gauge-val" x="100" y="90" text-anchor="middle"
-            font-family="Space Grotesk" font-size="22" font-weight="700" fill="white">—</text>
-          <text x="100" y="108" text-anchor="middle"
-            font-family="Space Mono" font-size="10" fill="#8BA3B8">HPI VALUE</text>
+          <path class="gauge-fill" id="gauge-path" d="M 20 100 A 80 80 0 0 1 180 100" stroke-dasharray="251" stroke-dashoffset="251" stroke="var(--teal)" />
+          <text id="gauge-val" x="100" y="90" text-anchor="middle" font-family="Space Grotesk" font-size="22" font-weight="700" fill="white">—</text>
+          <text x="100" y="108" text-anchor="middle" font-family="Space Mono" font-size="10" fill="#8BA3B8">HPI VALUE</text>
           <text x="22" y="115" font-family="Space Mono" font-size="9" fill="#8BA3B8">0</text>
           <text x="168" y="115" font-family="Space Mono" font-size="9" fill="#8BA3B8">300+</text>
         </svg>
@@ -404,10 +198,10 @@
         <div class="chart-wrap"><canvas id="water-chart"></canvas></div>
         <div class="chart-wrap"><div class="chart-title">Share of each metal in HPI</div><canvas id="water-share-chart"></canvas></div>
       </div>
-      <div id="water-detail-table" style="margin-top:1rem; overflow-x:auto;"></div>
+      <div id="water-detail-table" style="margin-top:1rem;overflow-x:auto"></div>
     </div>
   </div>
-  <!-- ── SOIL TAB ───────────────────────────────────────── -->
+
   <div id="tab-soil" class="tab-panel">
     <div class="formula-box">
       <strong>Geoaccumulation Index (Igeo)</strong> = log₂ [ Cₙ / (1.5 × Bₙ) ]<br/>
@@ -415,12 +209,9 @@
       <strong>Pollution Load Index (PLI)</strong> = (CF₁ × CF₂ × … × CFₙ)^(1/n)<br/>
       <strong>Ecological Risk Factor (Eᵣ)</strong> = Tᵣ × CF &nbsp;|&nbsp; <strong>Risk Index (RI)</strong> = Σ Eᵣ
     </div>
-    <div class="tip"><b>Tip:</b> Values in mg/kg (dry weight). Background values (Bₙ) are pre-filled with average shale composition. Edit if you have site-specific backgrounds.</div>
-    <div id="soil-inputs-wrap"></div>
-    <div>
-      <button class="calc-btn" onclick="calcSoil()">Calculate Indices</button>
-      <button class="reset-btn" onclick="resetSoil()">Reset</button>
-    </div>
+    <div class="tip"><b>Tip:</b> Values in mg/kg (dry weight). Background values (Bₙ) are pre-filled with average shale composition. Edit if you have site-specific backgrounds. Metals with a concentration of 0 are skipped (log of 0 is undefined).</div>
+    <div class="metal-grid" id="soil-inputs"></div>
+    <div><button class="calc-btn" onclick="calcSoil()">Calculate Indices</button><button class="reset-btn" onclick="resetSoil()">Reset</button></div>
     <div id="soil-results" class="hidden">
       <div class="divider"></div>
       <div class="section-label">Results</div>
@@ -429,121 +220,51 @@
         <div class="chart-wrap"><canvas id="soil-chart"></canvas></div>
         <div class="chart-wrap"><canvas id="soil-er-chart"></canvas></div>
       </div>
-      <div id="soil-detail-table" style="margin-top:1rem; overflow-x:auto;"></div>
+      <div id="soil-detail-table" style="margin-top:1rem;overflow-x:auto"></div>
     </div>
   </div>
 </div>
 </section>
-<!-- ── REFERENCE ────────────────────────────────────────── -->
-<!-- ── DATASET UPLOAD (Flask /api/upload) ───────────────── -->
+
 <section id="dataset">
 <div class="container">
   <div class="section-label">Backend · Flask API</div>
   <div class="section-title">Dataset Upload &amp; Batch Analysis</div>
   <div class="section-sub">Upload a CSV of water samples. The file is sent to the Flask backend (<code>POST /api/upload</code>), which computes HPI, NPI and class for every row using <code>backend/hpi.py</code>.</div>
   <div class="tip"><b>CSV columns:</b> location, latitude, longitude, sample_date, as, cd, cr, cu, fe, pb, mn, ni, zn, hg (mg/L). Blank cells are skipped.</div>
-  <div style="display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin:1rem 0;">
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin:1rem 0">
     <input type="file" id="csv-file" accept=".csv" style="color:var(--muted)" />
     <button class="calc-btn" onclick="uploadCsv()">Upload &amp; Analyse</button>
     <button class="reset-btn" onclick="uploadSample()">Use sample dataset</button>
   </div>
-  <div id="upload-msg" style="color:var(--muted); font-size:.85rem;"></div>
+  <div id="upload-msg" style="color:var(--muted);font-size:.85rem"></div>
   <div id="upload-results" class="hidden">
     <div class="results-grid" id="upload-cards"></div>
     <div class="chart-row">
       <div class="chart-wrap"><canvas id="upload-chart"></canvas></div>
       <div class="chart-wrap"><div class="chart-title">Samples by quality class</div><canvas id="upload-dist-chart"></canvas></div>
     </div>
-    <div class="chart-wrap" style="margin-top:1rem;">
+    <div class="chart-wrap" style="margin-top:1rem">
       <div class="chart-title">Sampling sites map (coloured by HPI)</div>
       <div id="upload-map" class="map-box"></div>
       <div id="upload-map-note" class="note hidden"></div>
       <div class="legend" id="upload-map-legend"></div>
     </div>
     <div class="heat" id="upload-heatmap"></div>
-    <div id="upload-table" style="margin-top:1rem; overflow-x:auto;"></div>
+    <div id="upload-table" style="margin-top:1rem;overflow-x:auto"></div>
   </div>
 </div>
 </section>
+
 <section id="reference" class="ref-section">
 <div class="container">
   <div class="section-label">Classification Tables</div>
   <div class="section-title">Pollution Level Reference</div>
   <div class="section-sub">Internationally accepted thresholds used in environmental assessment.</div>
-  <div class="tabs">
-    <button class="tab active" onclick="switchRefTab('hpi-ref')">HPI</button>
-    <button class="tab" onclick="switchRefTab('npi-ref')">Nemerow</button>
-    <button class="tab" onclick="switchRefTab('igeo-ref')">Igeo</button>
-    <button class="tab" onclick="switchRefTab('cf-ref')">CF</button>
-    <button class="tab" onclick="switchRefTab('ri-ref')">RI / Eᵣ</button>
-  </div>
-  <div id="hpi-ref" class="tab-panel active">
-    <table>
-      <thead><tr><th>HPI Value</th><th>Quality Class</th><th>Action Required</th></tr></thead>
-      <tbody>
-        <tr><td><span class="dot" style="background:var(--green)"></span>&lt; 10</td><td>Excellent / Uncontaminated</td><td>No action needed</td></tr>
-        <tr><td><span class="dot" style="background:#84CC16"></span>10 – 25</td><td>Good</td><td>Routine monitoring</td></tr>
-        <tr><td><span class="dot" style="background:var(--amber)"></span>25 – 50</td><td>Moderate</td><td>Caution; investigate sources</td></tr>
-        <tr><td><span class="dot" style="background:#F97316"></span>50 – 100</td><td>Poor</td><td>Treatment recommended</td></tr>
-        <tr><td><span class="dot" style="background:var(--red)"></span>&gt; 100</td><td>Very Poor / Critical</td><td>Immediate remediation</td></tr>
-      </tbody>
-    </table>
-    <p class="note">Critical threshold for HPI is 100, beyond which water is unfit for drinking (based on Mohan et al., 1996).</p>
-  </div>
-  <div id="npi-ref" class="tab-panel">
-    <table>
-      <thead><tr><th>NPI Value</th><th>Pollution Level</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr><td><span class="dot" style="background:var(--green)"></span>≤ 0.7</td><td>Not Polluted</td><td>All metals within permissible limits</td></tr>
-        <tr><td><span class="dot" style="background:var(--amber)"></span>0.7 – 1.0</td><td>Warning Level</td><td>Approaching permissible limits</td></tr>
-        <tr><td><span class="dot" style="background:#F97316"></span>1.0 – 2.0</td><td>Lightly Polluted</td><td>One or more metals exceed standards</td></tr>
-        <tr><td><span class="dot" style="background:#DC2626"></span>2.0 – 3.0</td><td>Moderately Polluted</td><td>Notable contamination detected</td></tr>
-        <tr><td><span class="dot" style="background:var(--red)"></span>&gt; 3.0</td><td>Heavily Polluted</td><td>Severe contamination; urgent action</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div id="igeo-ref" class="tab-panel">
-    <table>
-      <thead><tr><th>Igeo Value</th><th>Class</th><th>Pollution Level</th></tr></thead>
-      <tbody>
-        <tr><td><span class="dot" style="background:var(--green)"></span>≤ 0</td><td>0</td><td>Practically Uncontaminated</td></tr>
-        <tr><td><span class="dot" style="background:#84CC16"></span>0 – 1</td><td>1</td><td>Uncontaminated to Moderately Contaminated</td></tr>
-        <tr><td><span class="dot" style="background:var(--amber)"></span>1 – 2</td><td>2</td><td>Moderately Contaminated</td></tr>
-        <tr><td><span class="dot" style="background:#F59E0B"></span>2 – 3</td><td>3</td><td>Moderately to Heavily Contaminated</td></tr>
-        <tr><td><span class="dot" style="background:#F97316"></span>3 – 4</td><td>4</td><td>Heavily Contaminated</td></tr>
-        <tr><td><span class="dot" style="background:#DC2626"></span>4 – 5</td><td>5</td><td>Heavily to Extremely Contaminated</td></tr>
-        <tr><td><span class="dot" style="background:var(--red)"></span>&gt; 5</td><td>6</td><td>Extremely Contaminated</td></tr>
-      </tbody>
-    </table>
-    <p class="note">After Müller (1969). Factor 1.5 in denominator accounts for natural fluctuations in background values.</p>
-  </div>
-  <div id="cf-ref" class="tab-panel">
-    <table>
-      <thead><tr><th>CF Value</th><th>Contamination Level</th></tr></thead>
-      <tbody>
-        <tr><td><span class="dot" style="background:var(--green)"></span>&lt; 1</td><td>Low Contamination</td></tr>
-        <tr><td><span class="dot" style="background:var(--amber)"></span>1 – 3</td><td>Moderate Contamination</td></tr>
-        <tr><td><span class="dot" style="background:#F97316"></span>3 – 6</td><td>Considerable Contamination</td></tr>
-        <tr><td><span class="dot" style="background:var(--red)"></span>≥ 6</td><td>Very High Contamination</td></tr>
-      </tbody>
-    </table>
-    <p class="note">PLI &lt; 1 = no contamination; PLI = 1 = baseline; PLI &gt; 1 = progressive deterioration.</p>
-  </div>
-  <div id="ri-ref" class="tab-panel">
-    <table>
-      <thead><tr><th>Eᵣ (Single Metal)</th><th>RI (All Metals)</th><th>Ecological Risk</th></tr></thead>
-      <tbody>
-        <tr><td><span class="dot" style="background:var(--green)"></span>&lt; 40</td><td>&lt; 150</td><td>Low Risk</td></tr>
-        <tr><td><span class="dot" style="background:var(--amber)"></span>40 – 80</td><td>150 – 300</td><td>Moderate Risk</td></tr>
-        <tr><td><span class="dot" style="background:#F97316"></span>80 – 160</td><td>300 – 600</td><td>Considerable Risk</td></tr>
-        <tr><td><span class="dot" style="background:var(--red)"></span>≥ 160</td><td>≥ 600</td><td>Very High Risk</td></tr>
-      </tbody>
-    </table>
-    <p class="note">Based on Hakanson (1980). Toxicity response factors: Hg=40, Cd=30, As=10, Ni=Cu=Pb=5, Cr=2, Zn=Mn=Fe=1.</p>
-  </div>
+  <div id="ref"></div>
 </div>
 </section>
-<!-- ── METALS INFO ───────────────────────────────────────── -->
+
 <section id="metals">
 <div class="container">
   <div class="section-label">Metal Reference</div>
@@ -563,729 +284,392 @@
   </div>
 </div>
 </section>
-<!-- ── ABOUT ─────────────────────────────────────────────── -->
-<section id="about" style="background:var(--navy2); border-top:1px solid var(--border)">
+
+<section id="about" style="background:var(--navy2);border-top:1px solid var(--border)">
 <div class="container">
   <div class="about-wrap">
     <div>
       <div class="section-label">About This Project</div>
       <div class="section-title">SIH 2025 – Statement 25067</div>
-      <p style="color:var(--muted); font-size:.88rem; margin-top:.5rem; line-height:1.8">
-        This application addresses the Smart India Hackathon 2025 problem statement on designing and developing a tool for computing Heavy Metal Pollution Indices for environmental assessment.
-      </p>
-      <p style="color:var(--muted); font-size:.88rem; margin-top:.75rem; line-height:1.8">
-        Heavy metal pollution poses serious threats to human health and ecosystems. Indices like HPI, Igeo, and RI provide standardised, quantifiable measures used by researchers, regulatory bodies, and environmental agencies worldwide.
-      </p>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:.5rem;line-height:1.8">This application addresses the Smart India Hackathon 2025 problem statement on designing and developing a tool for computing Heavy Metal Pollution Indices for environmental assessment.</p>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:.75rem;line-height:1.8">Heavy metal pollution poses serious threats to human health and ecosystems. Indices like HPI, Igeo, and RI provide standardised, quantifiable measures used by researchers, regulatory bodies, and environmental agencies worldwide.</p>
     </div>
     <div>
       <div class="section-label">Indices Implemented</div>
-      <div style="display:flex; flex-direction:column; gap:.5rem; margin-top:.5rem;">
-        <div style="display:flex; align-items:center; gap:.75rem; padding:.6rem .9rem; background:var(--card); border:1px solid var(--border); border-radius:6px;">
-          <span style="color:var(--teal); font-family:var(--font-m); font-size:.75rem; min-width:40px">HPI</span>
-          <span style="font-size:.8rem; color:var(--muted)">Heavy Metal Pollution Index (Mohan et al., 1996)</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:.75rem; padding:.6rem .9rem; background:var(--card); border:1px solid var(--border); border-radius:6px;">
-          <span style="color:var(--teal); font-family:var(--font-m); font-size:.75rem; min-width:40px">NPI</span>
-          <span style="font-size:.8rem; color:var(--muted)">Nemerow Pollution Index (Nemerow, 1974)</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:.75rem; padding:.6rem .9rem; background:var(--card); border:1px solid var(--border); border-radius:6px;">
-          <span style="color:var(--teal); font-family:var(--font-m); font-size:.75rem; min-width:40px">Igeo</span>
-          <span style="font-size:.8rem; color:var(--muted)">Geoaccumulation Index (Müller, 1969)</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:.75rem; padding:.6rem .9rem; background:var(--card); border:1px solid var(--border); border-radius:6px;">
-          <span style="color:var(--teal); font-family:var(--font-m); font-size:.75rem; min-width:40px">CF/PLI</span>
-          <span style="font-size:.8rem; color:var(--muted)">Contamination Factor &amp; Pollution Load Index (Tomlinson, 1980)</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:.75rem; padding:.6rem .9rem; background:var(--card); border:1px solid var(--border); border-radius:6px;">
-          <span style="color:var(--teal); font-family:var(--font-m); font-size:.75rem; min-width:40px">RI/Eᵣ</span>
-          <span style="font-size:.8rem; color:var(--muted)">Ecological Risk Index (Hakanson, 1980)</span>
-        </div>
-      </div>
+      <div id="about-list" style="display:flex;flex-direction:column;gap:.5rem;margin-top:.5rem"></div>
     </div>
   </div>
 </div>
 </section>
-<!-- ── FOOTER ──────────────────────────────────────────────── -->
+
 <footer>
-  <span>HMPIx</span> — Heavy Metal Pollution Indices Calculator &nbsp;|&nbsp;
-  SIH 2025 Problem Statement <span>25067</span> &nbsp;|&nbsp;
-  Built for environmental assessment research
+  <span>HMPIx</span> — Heavy Metal Pollution Indices Calculator &nbsp;|&nbsp; SIH 2025 Problem Statement <span>25067</span> &nbsp;|&nbsp; Built for environmental assessment research
 </footer>
-<!-- ── JAVASCRIPT ─────────────────────────────────────────── -->
+
 <script>
 // ─── DATA ──────────────────────────────────────────────────
 const METALS_WATER = [
-  { id:'as', name:'Arsenic', sym:'As', std:0.01,  ideal:0,    unit:'mg/L' },
-  { id:'cd', name:'Cadmium', sym:'Cd', std:0.003, ideal:0,    unit:'mg/L' },
-  { id:'cr', name:'Chromium',sym:'Cr', std:0.05,  ideal:0,    unit:'mg/L' },
-  { id:'cu', name:'Copper',  sym:'Cu', std:2.0,   ideal:0.05, unit:'mg/L' },
-  { id:'fe', name:'Iron',    sym:'Fe', std:0.3,   ideal:0.1,  unit:'mg/L' },
-  { id:'pb', name:'Lead',    sym:'Pb', std:0.01,  ideal:0,    unit:'mg/L' },
-  { id:'mn', name:'Manganese',sym:'Mn',std:0.1,   ideal:0.05, unit:'mg/L' },
-  { id:'ni', name:'Nickel',  sym:'Ni', std:0.02,  ideal:0,    unit:'mg/L' },
-  { id:'zn', name:'Zinc',    sym:'Zn', std:3.0,   ideal:0.1,  unit:'mg/L' },
-  { id:'hg', name:'Mercury', sym:'Hg', std:0.001, ideal:0,    unit:'mg/L' },
+  { id:'as', name:'Arsenic',   sym:'As', std:0.01,  ideal:0,    unit:'mg/L' },
+  { id:'cd', name:'Cadmium',   sym:'Cd', std:0.003, ideal:0,    unit:'mg/L' },
+  { id:'cr', name:'Chromium',  sym:'Cr', std:0.05,  ideal:0,    unit:'mg/L' },
+  { id:'cu', name:'Copper',    sym:'Cu', std:2.0,   ideal:0.05, unit:'mg/L' },
+  { id:'fe', name:'Iron',      sym:'Fe', std:0.3,   ideal:0.1,  unit:'mg/L' },
+  { id:'pb', name:'Lead',      sym:'Pb', std:0.01,  ideal:0,    unit:'mg/L' },
+  { id:'mn', name:'Manganese', sym:'Mn', std:0.1,   ideal:0.05, unit:'mg/L' },
+  { id:'ni', name:'Nickel',    sym:'Ni', std:0.02,  ideal:0,    unit:'mg/L' },
+  { id:'zn', name:'Zinc',      sym:'Zn', std:3.0,   ideal:0.1,  unit:'mg/L' },
+  { id:'hg', name:'Mercury',   sym:'Hg', std:0.001, ideal:0,    unit:'mg/L' },
 ];
 const METALS_SOIL = [
-  { id:'as_s', name:'Arsenic', sym:'As', bg:13,    tr:10, unit:'mg/kg' },
-  { id:'cd_s', name:'Cadmium', sym:'Cd', bg:0.3,   tr:30, unit:'mg/kg' },
-  { id:'cr_s', name:'Chromium',sym:'Cr', bg:90,    tr:2,  unit:'mg/kg' },
-  { id:'cu_s', name:'Copper',  sym:'Cu', bg:45,    tr:5,  unit:'mg/kg' },
-  { id:'fe_s', name:'Iron',    sym:'Fe', bg:47200, tr:1,  unit:'mg/kg' },
-  { id:'pb_s', name:'Lead',    sym:'Pb', bg:20,    tr:5,  unit:'mg/kg' },
-  { id:'mn_s', name:'Manganese',sym:'Mn',bg:850,   tr:1,  unit:'mg/kg' },
-  { id:'ni_s', name:'Nickel',  sym:'Ni', bg:68,    tr:5,  unit:'mg/kg' },
-  { id:'zn_s', name:'Zinc',    sym:'Zn', bg:95,    tr:1,  unit:'mg/kg' },
-  { id:'hg_s', name:'Mercury', sym:'Hg', bg:0.4,   tr:40, unit:'mg/kg' },
+  { id:'as', name:'Arsenic',   sym:'As', bg:13,    tr:10 }, { id:'cd', name:'Cadmium',   sym:'Cd', bg:0.3,  tr:30 },
+  { id:'cr', name:'Chromium',  sym:'Cr', bg:90,    tr:2  }, { id:'cu', name:'Copper',    sym:'Cu', bg:45,   tr:5  },
+  { id:'fe', name:'Iron',      sym:'Fe', bg:47200, tr:1  }, { id:'pb', name:'Lead',      sym:'Pb', bg:20,   tr:5  },
+  { id:'mn', name:'Manganese', sym:'Mn', bg:850,   tr:1  }, { id:'ni', name:'Nickel',    sym:'Ni', bg:68,   tr:5  },
+  { id:'zn', name:'Zinc',      sym:'Zn', bg:95,    tr:1  }, { id:'hg', name:'Mercury',   sym:'Hg', bg:0.4,  tr:40 },
 ];
-// ─── BACKEND API ───────────────────────────────────────────
-// Served by Flask -> same origin; opened as a local file -> talk to the local Flask server
-const API = location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
-const HPI_HEX = h => h<10?'#22C55E':h<25?'#84CC16':h<50?'#F59E0B':h<100?'#F97316':'#EF4444';
-// ─── CHART HELPERS ─────────────────────────────────────────
-let waterShareInst = null, soilErInst = null, uploadDistInst = null;
-const PALETTE = ['#00AFCC','#F59E0B','#EF4444','#22C55E','#8B5CF6','#EC4899','#84CC16','#F97316','#3B82F6','#14B8A6'];
-const erHex = e => e<40?'#22C55E':e<80?'#F59E0B':e<160?'#F97316':'#EF4444';
-// dependency-free replacement for chartjs-plugin-annotation
-const limitLines = lines => ({
-  id: 'limitLines',
-  afterDatasetsDraw(chart) {
-    const { ctx, chartArea: a, scales: { y } } = chart;
-    ctx.save(); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
-    ctx.font = '11px "Space Mono", monospace';
-    lines.forEach(l => {
-      const py = y.getPixelForValue(l.y);
-      if (py < a.top || py > a.bottom) return;
-      ctx.strokeStyle = ctx.fillStyle = l.color;
-      ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke();
-      ctx.fillText(l.label, a.right - ctx.measureText(l.label).width - 4, py - 4);
-    });
-    ctx.restore();
-  }
-});
-async function checkApi() {
-  const el = document.getElementById('api-status');
-  try {
-    const ok = (await fetch(API + '/api/health')).ok;
-    el.textContent = ok ? '● API: online' : '● API: error';
-    el.style.color = ok ? 'var(--green)' : 'var(--red)';
-  } catch (e) {
-    el.textContent = '● API: offline'; el.style.color = 'var(--red)';
-  }
+const ABOUT = [['HPI','Heavy Metal Pollution Index (Mohan et al., 1996)'], ['NPI','Nemerow Pollution Index (Nemerow, 1974)'], ['Igeo','Geoaccumulation Index (Müller, 1969)'],
+  ['CF/PLI','Contamination Factor & Pollution Load Index (Tomlinson, 1980)'], ['RI/Eᵣ','Ecological Risk Index (Hakanson, 1980)']];
+
+// One table per index drives result colours, labels AND the reference tables.
+// cuts = upper bounds of each bin; hex/lv have one more entry (the open-ended last bin); li = column of rows holding the label.
+const G='#22C55E', L='#84CC16', A='#F59E0B', O='#F97316', R='#EF4444', D='#DC2626';
+const SCALES = {
+  hpi: { tab:'HPI', cuts:[10,25,50,100], hex:[G,L,A,O,R], lv:[0,0,1,2,3], li:1, head:['HPI Value','Quality Class','Action Required'],
+    rows:[['< 10','Excellent / Uncontaminated','No action needed'],['10 – 25','Good','Routine monitoring'],['25 – 50','Moderate','Caution; investigate sources'],['50 – 100','Poor','Treatment recommended'],['> 100','Very Poor / Critical','Immediate remediation']],
+    note:'Critical threshold for HPI is 100, beyond which water is unfit for drinking (based on Mohan et al., 1996).' },
+  npi: { tab:'Nemerow', cuts:[0.7,1,2,3], hex:[G,A,O,D,R], lv:[0,1,2,3,3], li:1, head:['NPI Value','Pollution Level','Description'],
+    rows:[['≤ 0.7','Not Polluted','All metals within permissible limits'],['0.7 – 1.0','Warning Level','Approaching permissible limits'],['1.0 – 2.0','Lightly Polluted','One or more metals exceed standards'],['2.0 – 3.0','Moderately Polluted','Notable contamination detected'],['> 3.0','Heavily Polluted','Severe contamination; urgent action']] },
+  igeo: { tab:'Igeo', incl:true, cuts:[0,1,2,3,4,5], hex:[G,L,A,A,O,D,R], lv:[0,1,1,2,2,3,3], li:2, head:['Igeo Value','Class','Pollution Level'],
+    rows:[['≤ 0','0','Practically Uncontaminated'],['0 – 1','1','Uncontaminated to Moderately Contaminated'],['1 – 2','2','Moderately Contaminated'],['2 – 3','3','Moderately to Heavily Contaminated'],['3 – 4','4','Heavily Contaminated'],['4 – 5','5','Heavily to Extremely Contaminated'],['> 5','6','Extremely Contaminated']],
+    note:'After Müller (1969). Factor 1.5 in denominator accounts for natural fluctuations in background values.' },
+  cf: { tab:'CF', cuts:[1,3,6], hex:[G,A,O,R], lv:[0,1,2,3], li:1, head:['CF Value','Contamination Level'],
+    rows:[['< 1','Low Contamination'],['1 – 3','Moderate Contamination'],['3 – 6','Considerable Contamination'],['≥ 6','Very High Contamination']],
+    note:'PLI < 1 = no contamination; PLI = 1 = baseline; PLI > 1 = progressive deterioration.' },
+  ri: { tab:'RI / Eᵣ', cuts:[150,300,600], hex:[G,A,O,R], lv:[0,1,2,3], li:2, head:['Eᵣ (Single Metal)','RI (All Metals)','Ecological Risk'],
+    rows:[['< 40','< 150','Low Risk'],['40 – 80','150 – 300','Moderate Risk'],['80 – 160','300 – 600','Considerable Risk'],['≥ 160','≥ 600','Very High Risk']],
+    note:'Based on Hakanson (1980). Toxicity response factors: Hg=40, Cd=30, As=10, Ni=Cu=Pb=5, Cr=2, Zn=Mn=Fe=1.' },
+  pli: { cuts:[1,2,3], hex:[G,A,O,R], lv:[0,1,2,3], li:1, rows:[['','No Contamination'],['','Progressive Deterioration'],['','Considerable'],['','Severely Polluted']] },
+};
+SCALES.er = { ...SCALES.ri, cuts:[40,80,160] };
+const bin   = (k, v) => { const s = SCALES[k], i = s.cuts.findIndex(c => s.incl ? v <= c : v < c); return i < 0 ? s.cuts.length : i; };
+const hexOf = (k, v) => SCALES[k].hex[bin(k, v)];
+const lvOf  = (k, v) => 'level-' + ['low','med','high','crit'][SCALES[k].lv[bin(k, v)]];
+const lblOf = (k, v) => { const s = SCALES[k], i = bin(k, v); return ['✓','⚠','⚠','✗'][s.lv[i]] + ' ' + (k === 'igeo' ? `Class ${i} – ` : '') + s.rows[i][s.li]; };
+
+// ─── HELPERS ───────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const API = location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';   // Flask serves same origin; a local file talks to local Flask
+const resultCard = (label, val, lvl = '', status = '') =>
+  `<div class="result-card ${lvl}"><h4>${label}</h4><div class="result-value">${val}</div>${status ? `<div class="result-status">${status}</div>` : ''}</div>`;
+const table = (head, body) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+const mono = (v, color = '') => `<td class="mono"${color ? ` style="color:${color}"` : ''}>${v}</td>`;
+const maxBy = (arr, f) => arr.reduce((a, m) => f(m) > f(a) ? m : a, arr[0]);
+
+// one handler for every tab group (the old one cleared ALL tab panels on the page, hiding the active reference table)
+function tabs(btn, id) {
+  btn.closest('.container').querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === id));
+  [...btn.parentElement.children].forEach(t => t.classList.toggle('active', t === btn));
 }
-let uploadChartInst = null;
+
+// ─── CHARTS ────────────────────────────────────────────────
+const charts = {};
+const AX = title => ({ ticks:{ color:'#8BA3B8' }, grid:{ color:'#1E3A55' }, ...(title && { title:{ display:true, text:title, color:'#8BA3B8' } }) });
+function mk(id, type, labels, datasets, o = {}) {
+  charts[id]?.destroy();
+  const xy = type !== 'doughnut';
+  charts[id] = new Chart($(id), { type, plugins: o.plugins || [],
+    data: { labels, datasets: datasets.map(d => xy ? { borderRadius:4, ...d } : { borderColor:'#112236', ...d }) },
+    options: { responsive:true,
+      plugins: { legend:{ position: xy ? 'top' : 'right', labels:{ color:'#8BA3B8' } }, tooltip: o.tooltip || {} },
+      scales: xy ? { x:AX(), y:{ ...AX(o.yt), ...o.y } } : {} } });
+}
+// dependency-free replacement for chartjs-plugin-annotation
+const limitLines = lines => ({ id:'limitLines', afterDatasetsDraw(chart) {
+  const { ctx, chartArea:a, scales:{ y } } = chart;
+  ctx.save(); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.font = '11px "Space Mono", monospace';
+  lines.forEach(l => {
+    const py = y.getPixelForValue(l.y);
+    if (py < a.top || py > a.bottom) return;
+    ctx.strokeStyle = ctx.fillStyle = l.color;
+    ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke();
+    ctx.fillText(l.label, a.right - ctx.measureText(l.label).width - 4, py - 4);
+  });
+  ctx.restore();
+} });
+
+// ─── STATIC UI (built from data) ───────────────────────────
+$('water-inputs').innerHTML = METALS_WATER.map(m => `
+  <div class="metal-row">
+    <label>${m.name} (${m.sym}) <span class="std">Std: ${m.std}</span></label>
+    <input type="number" id="w_${m.id}" placeholder="Enter value" step="any" min="0" />
+    <div class="unit">${m.unit} — WHO/BIS limit: ${m.std}</div>
+  </div>`).join('');
+$('soil-inputs').innerHTML = METALS_SOIL.map(m => `
+  <div class="metal-row">
+    <label>${m.name} (${m.sym}) <span class="std">Bg: ${m.bg}</span></label>
+    <input type="number" id="s_c_${m.id}" placeholder="Measured Cₙ (mg/kg)" step="any" min="0" />
+    <input type="number" id="s_b_${m.id}" value="${m.bg}" placeholder="Background Bₙ" step="any" min="0" style="border-color:rgba(0,175,204,.3)" />
+    <div class="unit">mg/kg — Background (editable)</div>
+  </div>`).join('');
+const REF = ['hpi','npi','igeo','cf','ri'];
+$('ref').innerHTML = `<div class="tabs">${REF.map((k, i) => `<button class="tab${i ? '' : ' active'}" onclick="tabs(this,'${k}-ref')">${SCALES[k].tab}</button>`).join('')}</div>` +
+  REF.map((k, i) => { const s = SCALES[k]; return `<div id="${k}-ref" class="tab-panel${i ? '' : ' active'}">` +
+    table(s.head, s.rows.map((r, j) => `<tr>${r.map((c, x) => `<td>${x ? '' : `<span class="dot" style="background:${s.hex[j]}"></span>`}${c}</td>`).join('')}</tr>`).join('')) +
+    (s.note ? `<p class="note">${s.note}</p>` : '') + '</div>'; }).join('');
+$('about-list').innerHTML = ABOUT.map(([a, b]) => `<div class="ix-row"><b>${a}</b><span>${b}</span></div>`).join('');
+
+// ─── WATER ─────────────────────────────────────────────────
+async function calcWater() {
+  const metals = METALS_WATER.map(m => ({ ...m, val: parseFloat($('w_' + m.id).value) })).filter(m => m.val >= 0);   // NaN (blank) is dropped
+  if (!metals.length) return alert('Please enter at least one metal concentration.');
+  metals.forEach(m => m.Pi = m.val / m.std);
+  const Wi = metals.map(m => 1 / m.std);
+  const Qi = metals.map(m => Math.max(0, 100 * (m.val - m.ideal) / (m.std - m.ideal)));
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const worst = maxBy(metals, m => m.Pi);
+  let hpi = sum(Wi.map((w, i) => w * Qi[i])) / sum(Wi);
+  let npi = Math.sqrt(((sum(metals.map(m => m.Pi)) / metals.length) ** 2 + worst.Pi ** 2) / 2);
+  let source = 'Browser (API offline)';   // official values come from Flask (backend/hpi.py); browser maths is the offline fallback
+  try {
+    const r = await fetch(API + '/api/calculate', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(Object.fromEntries(metals.map(m => [m.id, m.val]))) });
+    if (r.ok) { ({ hpi, npi } = await r.json()); source = 'Flask API'; }
+  } catch (e) {}
+  const gp = $('gauge-path');
+  gp.style.strokeDashoffset = 251 * (1 - Math.min(hpi / 300, 1));
+  gp.style.stroke = hexOf('hpi', hpi);
+  $('gauge-val').textContent = hpi.toFixed(1);
+  const api = source === 'Flask API';
+  $('water-result-cards').innerHTML =
+    resultCard('Heavy Metal Pollution Index', hpi.toFixed(2), lvOf('hpi', hpi), lblOf('hpi', hpi)) +
+    resultCard('Nemerow Pollution Index', npi.toFixed(3), lvOf('npi', npi), lblOf('npi', npi)) +
+    resultCard('Metals Analysed', metals.length) +
+    resultCard('Computed By', source, api ? 'level-low' : 'level-med', api ? 'POST /api/calculate' : 'start: python backend/app.py') +
+    resultCard('Worst Single Metal', `${worst.name} (${worst.sym})`, lvOf('npi', worst.Pi), 'P = ' + worst.Pi.toFixed(3));
+  $('water-detail-table').innerHTML = table(['Metal','Measured (mg/L)','Standard (mg/L)','Pi (Ci/Si)','Qi','Wi','Status'],
+    metals.map((m, i) => { const c = m.Pi > 1 ? 'var(--red)' : 'var(--green)';
+      return `<tr><td><b>${m.name}</b> (${m.sym})</td>${mono(m.val)}${mono(m.std)}${mono(m.Pi.toFixed(3), c)}${mono(Qi[i].toFixed(2))}${mono(Wi[i].toFixed(4))}
+        <td><span style="color:${c};font-weight:600;font-size:.78rem">${m.Pi > 1 ? '▲ Exceeds' : '✓ Within'}</span></td></tr>`; }).join(''));
+  $('water-results').classList.remove('hidden');   // show first so charts are created in a visible container
+  mk('water-chart', 'bar', metals.map(m => m.sym), [{ label:'Pollution Index (Pi = Ci/Si)', data: metals.map(m => m.Pi), borderWidth:1,
+      backgroundColor: metals.map(m => m.Pi > 1 ? 'rgba(239,68,68,.7)' : 'rgba(0,175,204,.7)'), borderColor: metals.map(m => m.Pi > 1 ? R : '#00AFCC') }],
+    { yt:'Pi (Ci/Si)', y:{ beginAtZero:true, suggestedMax:1.2 }, plugins:[limitLines([{ y:1, color:A, label:'Limit (Pi = 1)' }])],
+      tooltip:{ callbacks:{ label: c => ` Pi = ${c.parsed.y.toFixed(3)}` } } });
+  const contrib = metals.map((m, i) => Wi[i] * Qi[i]), tot = sum(contrib);
+  mk('water-share-chart', 'doughnut', metals.map(m => m.sym), [{ data: contrib, backgroundColor: metals.map((_, i) => PALETTE[i % PALETTE.length]) }],
+    { tooltip:{ callbacks:{ label: c => ` ${c.label}: ${tot ? (c.parsed / tot * 100).toFixed(1) : 0}%` } } });
+  $('water-results').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+const PALETTE = ['#00AFCC','#F59E0B','#EF4444','#22C55E','#8B5CF6','#EC4899','#84CC16','#F97316','#3B82F6','#14B8A6'];
+function resetWater() {
+  $('water-results').classList.add('hidden');
+  METALS_WATER.forEach(m => $('w_' + m.id).value = '');
+}
+
+// ─── SOIL ──────────────────────────────────────────────────
+function calcSoil() {
+  const metals = METALS_SOIL.flatMap(m => {
+    const c = parseFloat($('s_c_' + m.id).value), b = parseFloat($('s_b_' + m.id).value);
+    if (!(c > 0 && b > 0)) return [];            // c = 0 gives Igeo = -Infinity and breaks the chart, so it is skipped
+    const cf = c / b;
+    return [{ ...m, c, b, cf, igeo: Math.log2(c / (1.5 * b)), er: m.tr * cf }];
+  });
+  if (!metals.length) return alert('Please enter at least one measured concentration (greater than 0).');
+  const PLI = Math.exp(metals.reduce((a, m) => a + Math.log(m.cf), 0) / metals.length);   // geometric mean, no overflow with many metals
+  const RI = metals.reduce((a, m) => a + m.er, 0);
+  const top = maxBy(metals, m => m.igeo);
+  $('soil-result-cards').innerHTML =
+    resultCard('Pollution Load Index', PLI.toFixed(3), lvOf('pli', PLI), lblOf('pli', PLI)) +
+    resultCard('Risk Index (RI)', RI.toFixed(2), lvOf('ri', RI), lblOf('ri', RI)) +
+    resultCard('Metals Analysed', metals.length) +
+    resultCard('Highest Igeo Metal', `${top.name} (${top.sym})`, lvOf('igeo', top.igeo), 'Igeo = ' + top.igeo.toFixed(2));
+  $('soil-detail-table').innerHTML = table(['Metal','Measured','Background','CF','Igeo','Tr','Eᵣ','Igeo Class'],
+    metals.map(m => `<tr><td><b>${m.name}</b> (${m.sym})</td>${mono(m.c)}${mono(m.b)}${mono(m.cf.toFixed(3), hexOf('cf', m.cf))}${mono(m.igeo.toFixed(2), hexOf('igeo', m.igeo))}${mono(m.tr)}${mono(m.er.toFixed(2), hexOf('er', m.er))}
+      <td style="font-size:.78rem;font-weight:600;color:${hexOf('igeo', m.igeo)}">${lblOf('igeo', m.igeo).slice(2)}</td></tr>`).join(''));
+  $('soil-results').classList.remove('hidden');
+  const syms = metals.map(m => m.sym);
+  mk('soil-chart', 'bar', syms, [{ label:'Contamination Factor (CF)', data: metals.map(m => m.cf), backgroundColor:'rgba(0,175,204,.7)', borderColor:'#00AFCC', borderWidth:1 },
+    { label:'Igeo', data: metals.map(m => m.igeo), backgroundColor:'rgba(245,158,11,.7)', borderColor:A, borderWidth:1 }], { yt:'Index Value' });
+  mk('soil-er-chart', 'bar', syms, [{ label:'Ecological risk factor (Eᵣ)', data: metals.map(m => m.er), backgroundColor: metals.map(m => hexOf('er', m.er)) }],
+    { yt:'Eᵣ', y:{ beginAtZero:true, suggestedMax:90 },
+      plugins:[limitLines([{ y:40, color:A, label:'Moderate ≥ 40' }, { y:80, color:O, label:'Considerable ≥ 80' }, { y:160, color:R, label:'Very high ≥ 160' }])] });
+  $('soil-results').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function resetSoil() {
+  $('soil-results').classList.add('hidden');
+  METALS_SOIL.forEach(m => { $('s_c_' + m.id).value = ''; $('s_b_' + m.id).value = m.bg; });
+}
+
+// ─── DATASET UPLOAD ────────────────────────────────────────
+// quote-aware CSV parser (the old split(',') broke on names such as "Kota, Rajasthan")
+const parseCsv = t => t.split(/\r?\n/).filter(l => l.trim()).map(l => {
+  const out = [];
+  l.replace(/(?:^|,)("(?:[^"]|"")*"|[^,]*)/g, (_, v) => out.push(v.replace(/^"|"$/g, '').replace(/""/g, '"').trim()));
+  return out;
+});
+const HEAT = [[.5,'< 0.5','#1F5C4B'],[1,'0.5 – 1','#4C9A5B'],[2,'1 – 2','#C9A227'],[5,'2 – 5','#E0742B'],[Infinity,'> 5','#C93A3A']];
+const heatColor = p => HEAT.find(h => p < h[0])[2];
+const legendHtml = items => items.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
+
 async function sendCsv(file) {
-  const msg = document.getElementById('upload-msg');
+  const msg = $('upload-msg');
   msg.textContent = 'Uploading ' + file.name + '…';
   const fd = new FormData(); fd.append('file', file);
   let d;
   try {
-    const r = await fetch(API + '/api/upload', { method: 'POST', body: fd });
+    const r = await fetch(API + '/api/upload', { method:'POST', body: fd });
     d = await r.json();
     if (!r.ok) { msg.textContent = '✗ ' + d.error; return; }
-  } catch (e) {
-    msg.textContent = '✗ Backend not reachable. Run: python backend/app.py'; return;
-  }
-  const rows = d.results;
+  } catch (e) { msg.textContent = '✗ Backend not reachable. Run: python backend/app.py'; return; }
+  const rows = d.results, errors = d.errors || [];
   if (!rows.length) { msg.textContent = '✗ No valid rows in ' + file.name; return; }
-  msg.textContent = `✓ ${file.name}: ${d.count} rows analysed by the Flask API` + (d.errors.length ? `, ${d.errors.length} rows skipped` : '');
-  // show the container first so charts are created in a visible element
-  document.getElementById('upload-results').classList.remove('hidden');
-  const worst = rows.reduce((a, r) => r.hpi > a.hpi ? r : a, rows[0]);
-  const avg = rows.reduce((a, r) => a + r.hpi, 0) / rows.length;
-  const unsafe = rows.filter(r => r.hpi >= 100).length;
-  document.getElementById('upload-cards').innerHTML = `
-    ${resultCard('Samples Analysed', rows.length, '', '')}
-    ${resultCard('Average HPI', avg.toFixed(2), hpiLevel(avg), hpiLabel(avg))}
-    ${resultCard('Worst Site', worst.location || 'Row ' + worst.row, hpiLevel(worst.hpi), 'HPI = ' + worst.hpi)}
-    ${resultCard('Above Limit (HPI ≥ 100)', unsafe + ' / ' + rows.length, unsafe ? 'level-crit' : 'level-low', unsafe ? '✗ Unfit for drinking' : '✓ All within limit')}`;
-  document.getElementById('upload-table').innerHTML = `<table>
-    <thead><tr><th>#</th><th>Location</th><th>HPI</th><th>NPI</th><th>Class</th></tr></thead>
-    <tbody>${rows.map(r => `<tr>
-      <td>${r.row}</td><td><b>${r.location || '—'}</b></td>
-      <td style="font-family:var(--font-m); color:${HPI_HEX(r.hpi)}">${r.hpi}</td>
-      <td style="font-family:var(--font-m)">${r.npi}</td>
-      <td style="color:${HPI_HEX(r.hpi)}; font-weight:600">${r.hpi_class}</td></tr>`).join('')}
-    ${d.errors.map(e => `<tr><td>${e.row}</td><td colspan="4" style="color:var(--red)">${e.error}</td></tr>`).join('')}
-    </tbody></table>`;
-  if (uploadChartInst) uploadChartInst.destroy();
-  uploadChartInst = new Chart(document.getElementById('upload-chart').getContext('2d'), {
-    type: 'bar',
-    data: { labels: rows.map(r => r.location || 'Row ' + r.row),
-      datasets: [{ label: 'HPI per site (100 = permissible limit)', data: rows.map(r => r.hpi),
-        backgroundColor: rows.map(r => HPI_HEX(r.hpi)), borderRadius: 4 }] },
-    options: { responsive: true,
-      plugins: { legend: { labels: { color: '#8BA3B8' } } },
-      scales: { x: { ticks: { color: '#8BA3B8' }, grid: { color: '#1E3A55' } },
-                y: { ticks: { color: '#8BA3B8' }, grid: { color: '#1E3A55' }, title: { display: true, text: 'HPI', color: '#8BA3B8' } } } }
-  });
-  // Samples-by-quality-class distribution
+  msg.textContent = `✓ ${file.name}: ${d.count} rows analysed by the Flask API` + (errors.length ? `, ${errors.length} rows skipped` : '');
+  $('upload-results').classList.remove('hidden');
+  const worst = maxBy(rows, r => r.hpi), avg = rows.reduce((a, r) => a + r.hpi, 0) / rows.length, unsafe = rows.filter(r => r.hpi >= 100).length;
+  $('upload-cards').innerHTML =
+    resultCard('Samples Analysed', rows.length) +
+    resultCard('Average HPI', avg.toFixed(2), lvOf('hpi', avg), lblOf('hpi', avg)) +
+    resultCard('Worst Site', esc(worst.location || 'Row ' + worst.row), lvOf('hpi', worst.hpi), 'HPI = ' + worst.hpi) +
+    resultCard('Above Limit (HPI ≥ 100)', `${unsafe} / ${rows.length}`, unsafe ? 'level-crit' : 'level-low', unsafe ? '✗ Unfit for drinking' : '✓ All within limit');
+  $('upload-table').innerHTML = table(['#','Location','HPI','NPI','Class'],
+    rows.map(r => `<tr><td>${r.row}</td><td><b>${esc(r.location || '—')}</b></td>${mono(r.hpi, hexOf('hpi', r.hpi))}${mono(r.npi)}
+      <td style="color:${hexOf('hpi', r.hpi)};font-weight:600">${esc(r.hpi_class)}</td></tr>`).join('') +
+    errors.map(e => `<tr><td>${e.row}</td><td colspan="4" style="color:var(--red)">${esc(e.error)}</td></tr>`).join(''));
+  mk('upload-chart', 'bar', rows.map(r => r.location || 'Row ' + r.row), [{ label:'HPI per site (100 = permissible limit)', data: rows.map(r => r.hpi), backgroundColor: rows.map(r => hexOf('hpi', r.hpi)) }], { yt:'HPI' });
   const counts = {};
-  rows.forEach(r => { (counts[r.hpi_class] ||= { n: 0, hex: HPI_HEX(r.hpi) }).n++; });
-  if (uploadDistInst) uploadDistInst.destroy();
-  uploadDistInst = new Chart(document.getElementById('upload-dist-chart').getContext('2d'), {
-    type: 'doughnut',
-    data: { labels: Object.keys(counts),
-      datasets: [{ data: Object.values(counts).map(c => c.n),
-        backgroundColor: Object.values(counts).map(c => c.hex), borderColor: '#112236' }] },
-    options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#8BA3B8' } } } }
-  });
-  const csvText = await file.text();
-  renderHeatmap(csvText);
-  renderMap(csvText, rows);
+  rows.forEach(r => (counts[r.hpi_class] ||= { n:0, hex: hexOf('hpi', r.hpi) }).n++);
+  mk('upload-dist-chart', 'doughnut', Object.keys(counts), [{ data: Object.values(counts).map(c => c.n), backgroundColor: Object.values(counts).map(c => c.hex) }]);
+  const [head, ...data] = parseCsv(await file.text());
+  const ix = Object.fromEntries(head.map((h, i) => [h.toLowerCase(), i]));
+  renderHeatmap(data, ix);
+  renderMap(data, ix, rows);
 }
-// ─── HEATMAP: sites × metals, coloured by Pi = concentration / standard ─
-const HEAT = [['< 0.5','#1F5C4B'],['0.5 – 1','#4C9A5B'],['1 – 2','#C9A227'],['2 – 5','#E0742B'],['> 5','#C93A3A']];
-const heatColor = p => p<0.5?HEAT[0][1]:p<1?HEAT[1][1]:p<2?HEAT[2][1]:p<5?HEAT[3][1]:HEAT[4][1];
-function renderHeatmap(text) {
-  const lines = text.split(/\r?\n/).filter(l => l.trim());
-  const head = lines[0].split(',').map(h => h.trim().toLowerCase());
-  const ci = Object.fromEntries(head.map((h, i) => [h, i]));
-  const cols = METALS_WATER.filter(m => m.id in ci);
-  const rows = lines.slice(1).map((l, n) => {
-    const c = l.split(',');
-    return { name: (c[ci.location] || '').trim() || 'Row ' + (n + 1),
-      vals: cols.map(m => { const v = parseFloat(c[ci[m.id]]); return isNaN(v) ? null : v; }) };
-  }).filter(r => r.vals.some(v => v !== null));
-  const box = document.getElementById('upload-heatmap');
-  if (!rows.length) { box.innerHTML = ''; return; }
-  box.innerHTML = `<h3>Contamination heatmap</h3>
+
+// heatmap: sites × metals, coloured by Pi = concentration / standard
+function renderHeatmap(data, ix) {
+  const cols = METALS_WATER.filter(m => m.id in ix);
+  const rows = data.map((c, n) => ({ name: c[ix.location] || 'Row ' + (n + 1),
+    vals: cols.map(m => { const v = parseFloat(c[ix[m.id]]); return isNaN(v) ? null : v; }) })).filter(r => r.vals.some(v => v !== null));
+  $('upload-heatmap').innerHTML = !rows.length ? '' : `<h3>Contamination heatmap</h3>
     <p>Each cell is concentration ÷ permissible standard (Pi). Above 1 means the metal exceeds its limit.</p>
-    <table><thead><tr><th class="site"></th>${cols.map(m => `<th>${m.sym}</th>`).join('')}</tr></thead><tbody>
-    ${rows.map(r => `<tr><td class="site">${r.name}</td>${r.vals.map((v, i) => {
-      if (v === null) return '<td class="cell na">–</td>';
-      const p = v / cols[i].std;
-      return `<td class="cell" style="background:${heatColor(p)}" title="${cols[i].name}: ${v} ${cols[i].unit}">${p.toFixed(2)}</td>`;
-    }).join('')}</tr>`).join('')}
-    </tbody></table>
-    <div class="legend">${HEAT.map(h => `<span><i style="background:${h[1]}"></i>${h[0]}</span>`).join('')}</div>`;
+    <table><thead><tr><th></th>${cols.map(m => `<th>${m.sym}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="site">${esc(r.name)}</td>${r.vals.map((v, i) => v === null ? '<td class="cell na">–</td>' :
+      `<td class="cell" style="background:${heatColor(v / cols[i].std)}" title="${cols[i].name}: ${v} ${cols[i].unit}">${(v / cols[i].std).toFixed(2)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table><div class="legend">${legendHtml(HEAT.map(h => [h[2], h[1]]))}</div>`;
 }
-// ─── MAP: one marker per site, coloured by HPI class (Leaflet + OpenStreetMap data) ─
-let uploadMapInst = null;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const HPI_CLASSES = [['< 10 Excellent','#22C55E'],['10 – 25 Good','#84CC16'],['25 – 50 Moderate','#F59E0B'],['50 – 100 Poor','#F97316'],['≥ 100 Critical','#EF4444']];
-function renderMap(text, rows) {
-  const mapEl = document.getElementById('upload-map');
-  const note = document.getElementById('upload-map-note');
-  const legend = document.getElementById('upload-map-legend');
-  if (uploadMapInst) { uploadMapInst.remove(); uploadMapInst = null; }
-  const showNote = msg => { mapEl.classList.add('hidden'); legend.innerHTML = ''; note.textContent = msg; note.classList.remove('hidden'); };
-  mapEl.classList.remove('hidden'); note.classList.add('hidden');
-  if (typeof L === 'undefined') { showNote('Map library could not load. Check your internet connection.'); return; }
-  // Coordinates come from the CSV itself (same parsing as the heatmap); HPI values come from the Flask API results
-  const lines = text.split(/\r?\n/).filter(l => l.trim());
-  const head = lines[0].split(',').map(h => h.trim().toLowerCase());
-  const iLat = head.indexOf('latitude'), iLng = head.indexOf('longitude'), iLoc = head.indexOf('location');
-  if (iLat < 0 || iLng < 0) { showNote('No latitude / longitude columns in this CSV, so no map can be drawn.'); return; }
-  const csv = lines.slice(1).map((l, n) => {
-    const c = l.split(',');
-    return { name: iLoc >= 0 ? (c[iLoc] || '').trim() : '', lat: parseFloat(c[iLat]), lng: parseFloat(c[iLng]) };
-  });
-  const byName = {};
-  csv.forEach(c => { if (c.name) byName[c.name] = c; });
-  // Join each API result to its CSV row (by row number, checked against the location name)
-  const pts = [];
-  rows.forEach(r => {
-    let c = csv[r.row - 1];
-    if (r.location && (!c || c.name !== r.location) && byName[r.location]) c = byName[r.location];
-    if (!c || isNaN(c.lat) || isNaN(c.lng) || Math.abs(c.lat) > 90 || Math.abs(c.lng) > 180) return;
-    pts.push({ r, lat: c.lat, lng: c.lng });
-  });
-  if (!pts.length) { showNote('No valid latitude / longitude values found, so no map can be drawn.'); return; }
-  uploadMapInst = L.map(mapEl, { scrollWheelZoom: false });   // wheel zoom off so page scrolling is not hijacked
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd', maxZoom: 19
-  }).addTo(uploadMapInst);
+
+// map: one marker per site, coloured by HPI class (Leaflet + OpenStreetMap data)
+function renderMap(data, ix, rows) {
+  const el = $('upload-map'), note = $('upload-map-note'), legend = $('upload-map-legend');
+  charts.map?.remove(); charts.map = null;
+  const fail = txt => { el.classList.add('hidden'); legend.innerHTML = ''; note.textContent = txt; note.classList.remove('hidden'); };
+  el.classList.remove('hidden'); note.classList.add('hidden');
+  if (typeof L === 'undefined') return fail('Map library could not load. Check your internet connection.');
+  if (!('latitude' in ix && 'longitude' in ix)) return fail('No latitude / longitude columns in this CSV, so no map can be drawn.');
+  // join each API result to its CSV row (by row number, checked against the location name)
+  const pts = rows.map(r => {
+    let c = data[r.row - 1];
+    if (r.location && c?.[ix.location] !== r.location) c = data.find(d => d[ix.location] === r.location) || c;
+    const ll = c && [parseFloat(c[ix.latitude]), parseFloat(c[ix.longitude])];
+    return ll && Math.abs(ll[0]) <= 90 && Math.abs(ll[1]) <= 180 ? { r, ll } : null;   // NaN fails both tests
+  }).filter(Boolean);
+  if (!pts.length) return fail('No valid latitude / longitude values found, so no map can be drawn.');
+  const map = charts.map = L.map(el, { scrollWheelZoom:false });   // wheel zoom off so page scrolling is not hijacked
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { subdomains:'abcd', maxZoom:19,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(map);
   const group = L.featureGroup();
-  pts.sort((a, b) => a.r.hpi - b.r.hpi).forEach(p => {       // worst sites are drawn last, so they sit on top
-    const name = p.r.location || 'Row ' + p.r.row;
-    L.circleMarker([p.lat, p.lng], { radius: 9, color: '#fff', weight: 1.5, fillColor: HPI_HEX(p.r.hpi), fillOpacity: .9 })
-      .bindTooltip(esc(name))
-      .bindPopup(`<b>${esc(name)}</b><br>HPI: <b>${p.r.hpi}</b> (${esc(p.r.hpi_class)})<br>NPI: ${p.r.npi}<br>` +
-                 `<span style="color:#667">${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</span>`)
-      .addTo(group);
+  pts.sort((a, b) => a.r.hpi - b.r.hpi).forEach(({ r, ll }) => {   // worst sites drawn last, so they sit on top
+    const name = esc(r.location || 'Row ' + r.row);
+    L.circleMarker(ll, { radius:9, color:'#fff', weight:1.5, fillColor: hexOf('hpi', r.hpi), fillOpacity:.9 }).bindTooltip(name)
+      .bindPopup(`<b>${name}</b><br>HPI: <b>${r.hpi}</b> (${esc(r.hpi_class)})<br>NPI: ${r.npi}<br><span style="color:#667">${ll[0].toFixed(4)}, ${ll[1].toFixed(4)}</span>`).addTo(group);
   });
-  group.addTo(uploadMapInst);
-  uploadMapInst.fitBounds(group.getBounds(), { padding: [30, 30], maxZoom: 12 });
-  setTimeout(() => uploadMapInst.invalidateSize(), 0);        // make sure tiles fill the box after the container becomes visible
-  legend.innerHTML = HPI_CLASSES.map(h => `<span><i style="background:${h[1]}"></i>${h[0]}</span>`).join('');
+  group.addTo(map);
+  map.fitBounds(group.getBounds(), { padding:[30, 30], maxZoom:12 });
+  setTimeout(() => map.invalidateSize(), 0);   // tiles fill the box once the container is visible
+  legend.innerHTML = legendHtml(SCALES.hpi.rows.map((r, i) => [SCALES.hpi.hex[i], `${r[0]} ${r[1]}`]));
 }
 function uploadCsv() {
-  const f = document.getElementById('csv-file').files[0];
-  if (!f) { alert('Choose a .csv file first.'); return; }
-  sendCsv(f);
+  const f = $('csv-file').files[0];
+  f ? sendCsv(f) : alert('Choose a .csv file first.');
 }
 async function uploadSample() {
   try {
     const r = await fetch(API + '/data/sample_water_samples.csv');
     if (!r.ok) throw new Error();
-    sendCsv(new File([await r.text()], 'sample_water_samples.csv', { type: 'text/csv' }));
-  } catch (e) {
-    document.getElementById('upload-msg').textContent = '✗ Backend not reachable. Run: python backend/app.py';
-  }
+    sendCsv(new File([await r.text()], 'sample_water_samples.csv', { type:'text/csv' }));
+  } catch (e) { $('upload-msg').textContent = '✗ Backend not reachable. Run: python backend/app.py'; }
 }
-// ─── TAB SWITCHING ─────────────────────────────────────────
-function switchTab(id) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-'+id).classList.add('active');
-  event.target.classList.add('active');
-}
-function switchRefTab(id) {
-  const parent = event.target.closest('section');
-  parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  parent.querySelector('#'+id).classList.add('active');
-  event.target.classList.add('active');
-}
-// ─── BUILD WATER INPUTS ──────────────────────────────────
-function buildWaterInputs() {
-  const grid = document.getElementById('water-inputs');
-  grid.innerHTML = METALS_WATER.map(m => `
-    <div class="metal-row">
-      <label>${m.name} (${m.sym}) <span class="std">Std: ${m.std}</span></label>
-      <input type="number" id="w_${m.id}" placeholder="Enter value" step="any" min="0" />
-      <div class="unit">${m.unit} — WHO/BIS limit: ${m.std}</div>
-    </div>`).join('');
-}
-// ─── BUILD SOIL INPUTS ───────────────────────────────────
-function buildSoilInputs() {
-  const wrap = document.getElementById('soil-inputs-wrap');
-  wrap.innerHTML = `
-    <div style="margin-bottom:.75rem;">
-      <label style="font-size:.8rem; color:var(--muted); font-family:var(--font-h); font-weight:500; display:block; margin-bottom:.25rem;">
-        🔬 Measured concentration (Cₙ) in mg/kg
-      </label>
-    </div>
-    <div class="metal-grid" id="soil-meas-grid">
-      ${METALS_SOIL.map(m => `
-        <div class="metal-row">
-          <label>${m.name} (${m.sym}) <span class="std">Bg: ${m.bg}</span></label>
-          <input type="number" id="s_c_${m.id}" placeholder="Measured Cₙ" step="any" min="0" />
-          <input type="number" id="s_b_${m.id}" value="${m.bg}" placeholder="Background Bₙ" step="any" min="0" style="margin-top:.3rem; border-color: rgba(0,175,204,.3);" />
-          <div class="unit">${m.unit} — Background (editable)</div>
-        </div>`).join('')}
-    </div>`;
-}
-// ─── WATER CALCULATION ────────────────────────────────────
-let waterChartInst = null;
-async function calcWater() {
-  const metals = [];
-  for (const m of METALS_WATER) {
-    const v = parseFloat(document.getElementById('w_'+m.id).value);
-    if (!isNaN(v) && v >= 0) metals.push({ ...m, val: v });
-  }
-  if (metals.length === 0) { alert('Please enter at least one metal concentration.'); return; }
-  // Single-factor pollution index Pi
-  metals.forEach(m => m.Pi = m.val / m.std);
-  // HPI
-  const Wi = metals.map(m => 1 / m.std);
-  const Qi = metals.map(m => Math.max(0, 100 * (m.val - m.ideal) / (m.std - m.ideal)));
-  let hpi = Wi.reduce((a,w,i) => a + w*Qi[i], 0) / Wi.reduce((a,w) => a+w, 0);
-  // Nemerow
-  const Pave = metals.reduce((a,m) => a + m.Pi, 0) / metals.length;
-  const Pmax = Math.max(...metals.map(m => m.Pi));
-  let npi  = Math.sqrt((Pave*Pave + Pmax*Pmax) / 2);
-  // Official values come from the Flask backend (backend/hpi.py); browser maths is the offline fallback
-  let source = 'Browser (API offline)';
-  try {
-    const r = await fetch(API + '/api/calculate', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(metals.map(m => [m.id, m.val]))),
-    });
-    if (r.ok) { const d = await r.json(); hpi = d.hpi; npi = d.npi; source = 'Flask API'; }
-  } catch (e) {}
-  // Gauge update
-  const norm = Math.min(hpi / 300, 1);
-  const ARC_LEN = 251;
-  const offset = ARC_LEN * (1 - norm);
-  const gaugePath = document.getElementById('gauge-path');
-  const gaugeVal  = document.getElementById('gauge-val');
-  gaugePath.style.strokeDashoffset = offset;
-  gaugePath.style.stroke = hpiColor(hpi);
-  gaugeVal.textContent = hpi.toFixed(1);
-  // Cards
-  const cardsEl = document.getElementById('water-result-cards');
-  cardsEl.innerHTML = `
-    ${resultCard('Heavy Metal Pollution Index', hpi.toFixed(2), hpiLevel(hpi), hpiLabel(hpi))}
-    ${resultCard('Nemerow Pollution Index', npi.toFixed(3), npiLevel(npi), npiLabel(npi))}
-    ${resultCard('Metals Analysed', metals.length, '', '')}
-    ${resultCard('Computed By', source, source === 'Flask API' ? 'level-low' : 'level-med', source === 'Flask API' ? 'POST /api/calculate' : 'start: python backend/app.py')}
-    ${resultCard('Worst Single Metal', metals.reduce((a,m) => m.Pi>a.Pi?m:a, metals[0]).name + ' (' + metals.reduce((a,m) => m.Pi>a.Pi?m:a, metals[0]).sym + ')', npiLevel(Math.max(...metals.map(m=>m.Pi))), 'P = '+Math.max(...metals.map(m=>m.Pi)).toFixed(3))}`;
-  // Detail table
-  const tbl = document.getElementById('water-detail-table');
-  tbl.innerHTML = `<table>
-    <thead><tr><th>Metal</th><th>Measured (mg/L)</th><th>Standard (mg/L)</th><th>Pi (Ci/Si)</th><th>Qi</th><th>Wi</th><th>Status</th></tr></thead>
-    <tbody>
-      ${metals.map((m,i) => `
-        <tr>
-          <td><b>${m.name}</b> (${m.sym})</td>
-          <td style="font-family:var(--font-m)">${m.val}</td>
-          <td style="font-family:var(--font-m)">${m.std}</td>
-          <td style="font-family:var(--font-m); color:${m.Pi>1?'var(--red)':'var(--green)'}">${m.Pi.toFixed(3)}</td>
-          <td style="font-family:var(--font-m)">${Qi[i].toFixed(2)}</td>
-          <td style="font-family:var(--font-m)">${Wi[i].toFixed(4)}</td>
-          <td><span style="color:${m.Pi>1?'var(--red)':'var(--green)'}; font-weight:600; font-size:.78rem">${m.Pi>1?'▲ Exceeds':'✓ Within'}</span></td>
-        </tr>`).join('')}
-    </tbody>
-  </table>`;
-  // Show results first so the charts are created in a visible container
-  document.getElementById('water-results').classList.remove('hidden');
-  // Pi bar chart with a drawn Pi = 1 limit line
-  if (waterChartInst) waterChartInst.destroy();
-  const ctx = document.getElementById('water-chart').getContext('2d');
-  waterChartInst = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: metals.map(m => m.sym),
-      datasets: [
-        {
-          label: 'Pollution Index (Pi = Ci/Si)',
-          data: metals.map(m => m.Pi),
-          backgroundColor: metals.map(m => m.Pi > 1 ? 'rgba(239,68,68,.7)' : 'rgba(0,175,204,.7)'),
-          borderColor:     metals.map(m => m.Pi > 1 ? '#EF4444' : '#00AFCC'),
-          borderWidth: 1, borderRadius: 4,
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { labels: { color: '#8BA3B8', font: { family: 'Inter' } } },
-        tooltip: { callbacks: { label: ctx => ` Pi = ${ctx.parsed.y.toFixed(3)}` } },
-      },
-      scales: {
-        x: { ticks: { color: '#8BA3B8' }, grid: { color: '#1E3A55' } },
-        y: { beginAtZero: true, suggestedMax: 1.2,
-          ticks: { color: '#8BA3B8' }, grid: { color: '#1E3A55' },
-          title: { display: true, text: 'Pi (Ci/Si)', color: '#8BA3B8' }
-        }
-      }
-    },
-    plugins: [limitLines([{ y: 1, color: '#F59E0B', label: 'Limit (Pi = 1)' }])]
-  });
-  // Contribution of each metal to the HPI numerator (Wi × Qi)
-  if (waterShareInst) waterShareInst.destroy();
-  const contrib = metals.map((m, i) => Wi[i] * Qi[i]);
-  const tot = contrib.reduce((a, b) => a + b, 0);
-  waterShareInst = new Chart(document.getElementById('water-share-chart').getContext('2d'), {
-    type: 'doughnut',
-    data: { labels: metals.map(m => m.sym),
-      datasets: [{ data: contrib, backgroundColor: metals.map((_, i) => PALETTE[i % PALETTE.length]), borderColor: '#112236' }] },
-    options: { responsive: true,
-      plugins: { legend: { position: 'right', labels: { color: '#8BA3B8' } },
-        tooltip: { callbacks: { label: c => ` ${c.label}: ${tot ? (c.parsed / tot * 100).toFixed(1) : 0}%` } } } }
-  });
-  document.getElementById('water-results').scrollIntoView({ behavior:'smooth', block:'start' });
-}
-// ─── SOIL CALCULATION ─────────────────────────────────────
-let soilChartInst = null;
-function calcSoil() {
-  const metals = [];
-  for (const m of METALS_SOIL) {
-    const c = parseFloat(document.getElementById('s_c_'+m.id).value);
-    const b = parseFloat(document.getElementById('s_b_'+m.id).value);
-    if (!isNaN(c) && c >= 0 && !isNaN(b) && b > 0) {
-      const cf   = c / b;
-      const igeo = Math.log2(c / (1.5 * b));
-      const er   = m.tr * cf;
-      metals.push({ ...m, c, b, cf, igeo, er });
-    }
-  }
-  if (metals.length === 0) { alert('Please enter at least one measured concentration.'); return; }
-  const PLI = Math.pow(metals.reduce((a,m) => a * m.cf, 1), 1/metals.length);
-  const RI  = metals.reduce((a,m) => a + m.er, 0);
-  const cardsEl = document.getElementById('soil-result-cards');
-  cardsEl.innerHTML = `
-    ${resultCard('Pollution Load Index', PLI.toFixed(3), pliLevel(PLI), pliLabel(PLI))}
-    ${resultCard('Risk Index (RI)', RI.toFixed(2), riLevel(RI), riLabel(RI))}
-    ${resultCard('Metals Analysed', metals.length, '', '')}
-    ${resultCard('Highest Igeo Metal', metals.reduce((a,m) => m.igeo>a.igeo?m:a, metals[0]).name + ' (' + metals.reduce((a,m) => m.igeo>a.igeo?m:a, metals[0]).sym + ')', igeoLevel(Math.max(...metals.map(m=>m.igeo))), 'Igeo = '+Math.max(...metals.map(m=>m.igeo)).toFixed(2))}`;
-  // Detail table
-  const tbl = document.getElementById('soil-detail-table');
-  tbl.innerHTML = `<table>
-    <thead><tr><th>Metal</th><th>Measured</th><th>Background</th><th>CF</th><th>Igeo</th><th>Tr</th><th>Eᵣ</th><th>Igeo Class</th></tr></thead>
-    <tbody>
-      ${metals.map(m => `
-        <tr>
-          <td><b>${m.name}</b> (${m.sym})</td>
-          <td style="font-family:var(--font-m)">${m.c}</td>
-          <td style="font-family:var(--font-m)">${m.b}</td>
-          <td style="font-family:var(--font-m); color:${cfColor(m.cf)}">${m.cf.toFixed(3)}</td>
-          <td style="font-family:var(--font-m); color:${igeoColor(m.igeo)}">${m.igeo.toFixed(2)}</td>
-          <td style="font-family:var(--font-m)">${m.tr}</td>
-          <td style="font-family:var(--font-m); color:${erColor(m.er)}">${m.er.toFixed(2)}</td>
-          <td style="font-size:.78rem; font-weight:600; color:${igeoColor(m.igeo)}">${igeoClassLabel(m.igeo)}</td>
-        </tr>`).join('')}
-    </tbody>
-  </table>`;
-  // Show results first so the charts are created in a visible container
-  document.getElementById('soil-results').classList.remove('hidden');
-  // Chart — CF and Igeo (negative Igeo is shown, not clamped to 0)
-  if (soilChartInst) soilChartInst.destroy();
-  const ctx = document.getElementById('soil-chart').getContext('2d');
-  soilChartInst = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: metals.map(m => m.sym),
-      datasets: [
-        {
-          label: 'Contamination Factor (CF)',
-          data: metals.map(m => m.cf),
-          backgroundColor: 'rgba(0,175,204,.7)',
-          borderColor: '#00AFCC', borderWidth: 1, borderRadius: 4,
-        },
-        {
-          label: 'Igeo',
-          data: metals.map(m => m.igeo),
-          backgroundColor: 'rgba(245,158,11,.7)',
-          borderColor: '#F59E0B', borderWidth: 1, borderRadius: 4,
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { labels: { color: '#8BA3B8', font: { family: 'Inter' } } },
-      },
-      scales: {
-        x: { ticks: { color: '#8BA3B8' }, grid: { color: '#1E3A55' } },
-        y: { ticks: { color: '#8BA3B8' }, grid: { color: '#1E3A55' },
-          title: { display: true, text: 'Index Value', color: '#8BA3B8' }
-        }
-      }
-    }
-  });
-  // Ecological risk factor chart, bars coloured by Hakanson thresholds
-  if (soilErInst) soilErInst.destroy();
-  soilErInst = new Chart(document.getElementById('soil-er-chart').getContext('2d'), {
-    type: 'bar',
-    data: { labels: metals.map(m => m.sym),
-      datasets: [{ label: 'Ecological risk factor (Eᵣ)', data: metals.map(m => m.er),
-        backgroundColor: metals.map(m => erHex(m.er)), borderRadius: 4 }] },
-    options: { responsive: true,
-      plugins: { legend: { labels: { color: '#8BA3B8' } } },
-      scales: { x: { ticks: { color: '#8BA3B8' }, grid: { color: '#1E3A55' } },
-        y: { beginAtZero: true, suggestedMax: 90, ticks: { color: '#8BA3B8' }, grid: { color: '#1E3A55' },
-          title: { display: true, text: 'Eᵣ', color: '#8BA3B8' } } } },
-    plugins: [limitLines([
-      { y: 40,  color: '#F59E0B', label: 'Moderate ≥ 40' },
-      { y: 80,  color: '#F97316', label: 'Considerable ≥ 80' },
-      { y: 160, color: '#EF4444', label: 'Very high ≥ 160' } ])]
-  });
-  document.getElementById('soil-results').scrollIntoView({ behavior:'smooth', block:'start' });
-}
-// ─── RESET ─────────────────────────────────────────────────
-function resetWater() {
-  document.getElementById('water-results').classList.add('hidden');
-  METALS_WATER.forEach(m => { const el = document.getElementById('w_'+m.id); if(el) el.value = ''; });
-}
-function resetSoil() {
-  document.getElementById('soil-results').classList.add('hidden');
-  METALS_SOIL.forEach(m => {
-    const c = document.getElementById('s_c_'+m.id); if(c) c.value = '';
-    const b = document.getElementById('s_b_'+m.id); if(b) b.value = m.bg;
-  });
-}
-// ─── HELPERS ───────────────────────────────────────────────
-function resultCard(label, val, levelClass, status) {
-  return `<div class="result-card ${levelClass}">
-    <h4>${label}</h4>
-    <div class="result-value">${val}</div>
-    ${status ? `<div class="result-status">${status}</div>` : ''}
-  </div>`;
-}
-function hpiColor(h)  { return h<10?'var(--green)':h<25?'#84CC16':h<50?'var(--amber)':h<100?'#F97316':'var(--red)'; }
-function hpiLevel(h)  { return h<10?'level-low':h<50?'level-med':h<100?'level-high':'level-crit'; }
-function hpiLabel(h)  { return h<10?'✓ Excellent':h<25?'✓ Good':h<50?'⚠ Moderate':h<100?'⚠ Poor':'✗ Critical — Unfit'; }
-function npiLevel(n)  { return n<0.7?'level-low':n<1?'level-med':n<2?'level-high':'level-crit'; }
-function npiLabel(n)  { return n<0.7?'✓ Not Polluted':n<1?'⚠ Warning Level':n<2?'⚠ Lightly Polluted':n<3?'✗ Moderately Polluted':'✗ Heavily Polluted'; }
-function pliLevel(p)  { return p<1?'level-low':p<2?'level-med':p<3?'level-high':'level-crit'; }
-function pliLabel(p)  { return p<1?'✓ No Contamination':p<2?'⚠ Progressive Deterioration':p<3?'⚠ Considerable':'✗ Severely Polluted'; }
-function riLevel(r)   { return r<150?'level-low':r<300?'level-med':r<600?'level-high':'level-crit'; }
-function riLabel(r)   { return r<150?'✓ Low Risk':r<300?'⚠ Moderate Risk':r<600?'⚠ Considerable Risk':'✗ Very High Risk'; }
-function cfColor(c)   { return c<1?'var(--green)':c<3?'var(--amber)':c<6?'#F97316':'var(--red)'; }
-function igeoColor(v) { return v<=0?'var(--green)':v<=1?'#84CC16':v<=2?'var(--amber)':v<=3?'#F59E0B':v<=4?'#F97316':'var(--red)'; }
-function erColor(e)   { return e<40?'var(--green)':e<80?'var(--amber)':e<160?'#F97316':'var(--red)'; }
-function igeoLevel(v) { return v<=0?'level-low':v<=2?'level-med':v<=4?'level-high':'level-crit'; }
-function igeoClassLabel(v) {
-  if (v<=0) return 'Class 0 – Clean';
-  if (v<=1) return 'Class 1 – Uncontaminated to Moderate';
-  if (v<=2) return 'Class 2 – Moderate';
-  if (v<=3) return 'Class 3 – Mod–Heavy';
-  if (v<=4) return 'Class 4 – Heavy';
-  if (v<=5) return 'Class 5 – Heavy–Extreme';
-  return 'Class 6 – Extreme';
-}
-// ─── INIT ──────────────────────────────────────────────────
-buildWaterInputs();
-buildSoilInputs();
-checkApi();
-</script>
-<!-- ── EXPORT (PNG / PDF / CSV) ─────────────────────────── -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
-/* HMPIx export add-on: PNG (per chart, map, section), PDF report, CSV.
-   Needs html2canvas and jsPDF loaded BEFORE this file (see the 3 script tags). */
+(async () => {   // API status badge
+  const el = $('api-status');
+  let ok = false;
+  try { ok = (await fetch(API + '/api/health')).ok; } catch (e) {}
+  el.textContent = ok ? '● API: online' : '● API: offline';
+  el.style.color = ok ? 'var(--green)' : 'var(--red)';
+})();
+
+// ─── EXPORT (PNG / PDF / CSV) ──────────────────────────────
 (() => {
-  const BG = '#0B1F33';
+  if (typeof html2canvas === 'undefined' || !window.jspdf) return console.warn('html2canvas / jsPDF not loaded, export buttons disabled.');
   const stamp = () => new Date().toISOString().slice(0, 10);
+  const skip = e => e.classList?.contains('export-bar') || e.classList?.contains('exp-mini');
+  const shot = el => html2canvas(el, { backgroundColor:'#0B1F33', scale:2, useCORS:true, logging:false, ignoreElements:skip });
+  const download = (url, name) => { const a = Object.assign(document.createElement('a'), { href:url, download:name }); document.body.append(a); a.click(); a.remove(); };
+  const elementPng = async (el, name) => download((await shot(el)).toDataURL('image/png'), `${name}_${stamp()}.png`);
 
-  // ---- styles -----------------------------------------------------------
-  const css = document.createElement('style');
-  css.textContent = `
-    .export-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:0 0 1rem}
-    .export-bar .lbl{font-family:var(--font-m);font-size:.68rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-right:.3rem}
-    .exp-btn{background:transparent;color:var(--teal);border:1px solid var(--teal);border-radius:5px;
-      padding:.35rem .8rem;font-family:var(--font-h);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s}
-    .exp-btn:hover{background:rgba(0,175,204,.12)}
-    .exp-btn:disabled{opacity:.5;cursor:wait}
-    .exp-mini{position:absolute;top:8px;right:8px;z-index:500;padding:.2rem .55rem;font-size:.68rem;
-      background:rgba(11,31,51,.85)}
-  `;
-  document.head.appendChild(css);
-
-  // ---- helpers ----------------------------------------------------------
-  function download(url, name) {
-    const a = document.createElement('a');
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-  }
-
-  const skip = e => e.classList && (e.classList.contains('export-bar') || e.classList.contains('exp-mini'));
-
-  function shot(el) {
-    return html2canvas(el, {
-      backgroundColor: BG, scale: 2, useCORS: true, logging: false, ignoreElements: skip,
-    });
-  }
-
-  // a busy button helper so users see something is happening
-  async function busy(btn, fn) {
-    const old = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Working…';
-    try { await fn(); }
-    catch (e) { console.error(e); alert('Export failed: ' + (e.message || e)); }
-    finally { btn.disabled = false; btn.textContent = old; }
-  }
-
-  // ---- PNG: one Chart.js canvas (flattened onto a dark background) ------
-  function chartPng(canvas) {
-    const tmp = document.createElement('canvas');
-    tmp.width = canvas.width; tmp.height = canvas.height;
+  function chartPng(canvas) {   // flatten the transparent chart onto a dark background
+    const tmp = Object.assign(document.createElement('canvas'), { width:canvas.width, height:canvas.height });
     const c = tmp.getContext('2d');
-    c.fillStyle = '#112236'; c.fillRect(0, 0, tmp.width, tmp.height);
-    c.drawImage(canvas, 0, 0);
-    download(tmp.toDataURL('image/png'), `${canvas.id || 'chart'}_${stamp()}.png`);
+    c.fillStyle = '#112236'; c.fillRect(0, 0, tmp.width, tmp.height); c.drawImage(canvas, 0, 0);
+    download(tmp.toDataURL('image/png'), `${canvas.id}_${stamp()}.png`);
   }
-
-  // ---- PNG: any element (map, whole results section) --------------------
-  async function elementPng(el, name) {
-    const cv = await shot(el);
-    download(cv.toDataURL('image/png'), `${name}_${stamp()}.png`);
-  }
-
-  // ---- PDF: capture a results section, slice it across A4 pages ---------
-  async function pdfReport(root, title) {
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-    const W = pdf.internal.pageSize.getWidth();
-    const H = pdf.internal.pageSize.getHeight();
-    const M = 10, HEADER = 18;
+  async function pdfReport(root, title) {   // capture the section and slice it across A4 pages
+    const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
+    const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight(), M = 10;
     const paint = () => { pdf.setFillColor(11, 31, 51); pdf.rect(0, 0, W, H, 'F'); };
-
     paint();
-    pdf.setTextColor(0, 175, 204); pdf.setFontSize(16);
-    pdf.text('HMPIx - ' + title, M, 14);
-    pdf.setTextColor(139, 163, 184); pdf.setFontSize(9);
-    pdf.text('Generated ' + new Date().toLocaleString() + '  |  SIH 2025 - Statement 25067', M, 19);
-
-    const cv = await shot(root);
-    const imgW = W - 2 * M;
-    const mmPerPx = imgW / cv.width;
-    let y = 0, first = true;
-    while (y < cv.height) {
-      const top = first ? M + HEADER : M;
-      const sliceH = Math.min(cv.height - y, Math.floor((H - top - M) / mmPerPx));
-      const part = document.createElement('canvas');
-      part.width = cv.width; part.height = sliceH;
-      part.getContext('2d').drawImage(cv, 0, y, cv.width, sliceH, 0, 0, cv.width, sliceH);
-      pdf.addImage(part.toDataURL('image/png'), 'PNG', M, top, imgW, sliceH * mmPerPx);
-      y += sliceH; first = false;
-      if (y < cv.height) { pdf.addPage(); paint(); }
+    pdf.setTextColor(0, 175, 204); pdf.setFontSize(16); pdf.text('HMPIx - ' + title, M, 14);
+    pdf.setTextColor(139, 163, 184); pdf.setFontSize(9); pdf.text('Generated ' + new Date().toLocaleString() + '  |  SIH 2025 - Statement 25067', M, 19);
+    const cv = await shot(root), mmPerPx = (W - 2 * M) / cv.width;
+    for (let y = 0, first = true; y < cv.height; first = false) {
+      const top = first ? M + 18 : M, h = Math.min(cv.height - y, Math.floor((H - top - M) / mmPerPx));
+      const part = Object.assign(document.createElement('canvas'), { width:cv.width, height:h });
+      part.getContext('2d').drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);
+      pdf.addImage(part.toDataURL('image/png'), 'PNG', M, top, W - 2 * M, h * mmPerPx);
+      if ((y += h) < cv.height) { pdf.addPage(); paint(); }
     }
     pdf.save(`HMPIx_${title.replace(/\W+/g, '_')}_${stamp()}.pdf`);
   }
-
-  // ---- CSV: the visible results table -----------------------------------
-  function tableCsv(table, name) {
-    const rows = [...table.querySelectorAll('tr')].map(tr =>
-      [...tr.children].map(td => '"' + td.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(','));
-    const url = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+  function tableCsv(t, name) {
+    if (!t) throw new Error('No table to export yet.');
+    const csv = [...t.querySelectorAll('tr')].map(tr => [...tr.children].map(td => '"' + td.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type:'text/csv' }));
     download(url, `${name}_${stamp()}.csv`);
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
-
-  // ---- UI wiring --------------------------------------------------------
-  function button(label, onClick, cls) {
-    const b = document.createElement('button');
-    b.className = 'exp-btn ' + (cls || ''); b.textContent = label;
-    b.onclick = () => busy(b, () => onClick(b));
+  function button(label, fn, cls = '') {
+    const b = Object.assign(document.createElement('button'), { className:'exp-btn ' + cls, textContent:label });
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Working…';
+      try { await fn(); } catch (e) { console.error(e); alert('Export failed: ' + (e.message || e)); }
+      b.disabled = false; b.textContent = label;
+    };
     return b;
   }
-
-  function init() {
-    if (typeof html2canvas === 'undefined' || !window.jspdf) {
-      console.warn('export.js: html2canvas / jsPDF not loaded, export buttons disabled.');
-      return;
-    }
-    const sections = [
-      { id: 'water-results',  title: 'Water Quality Report',  table: '#water-detail-table table' },
-      { id: 'soil-results',   title: 'Soil Assessment Report', table: '#soil-detail-table table' },
-      { id: 'upload-results', title: 'Dataset Analysis Report', table: '#upload-table table' },
-    ];
-    sections.forEach(s => {
-      const root = document.getElementById(s.id);
-      if (!root) return;
-      const bar = document.createElement('div');
-      bar.className = 'export-bar';
-      bar.innerHTML = '<span class="lbl">Export</span>';
-      bar.append(
-        button('PDF report', () => pdfReport(root, s.title)),
-        button('PNG (full section)', () => elementPng(root, s.id)),
-        button('CSV (table)', () => {
-          const t = root.querySelector(s.table);
-          if (!t) throw new Error('No table to export yet.');
-          tableCsv(t, s.id);
-        })
-      );
-      root.prepend(bar);
-    });
-
-    // per-chart PNG buttons
-    document.querySelectorAll('.chart-wrap').forEach(w => {
-      const cv = w.querySelector('canvas');
-      if (!cv) return;
-      w.style.position = 'relative';
-      const b = button('PNG', () => chartPng(cv), 'exp-mini');
-      w.appendChild(b);
-    });
-
-    // map PNG button
-    const map = document.getElementById('upload-map');
-    if (map) {
-      const holder = map.parentElement;
-      holder.style.position = 'relative';
-      holder.appendChild(button('Map PNG', () => elementPng(map, 'sampling_map'), 'exp-mini'));
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  [['water-results','Water Quality Report'], ['soil-results','Soil Assessment Report'], ['upload-results','Dataset Analysis Report']].forEach(([id, title]) => {
+    const root = $(id), bar = document.createElement('div');
+    bar.className = 'export-bar'; bar.innerHTML = '<span class="lbl">Export</span>';
+    bar.append(button('PDF report', () => pdfReport(root, title)), button('PNG (full section)', () => elementPng(root, id)),
+      button('CSV (table)', () => tableCsv(root.querySelector('[id$="table"] table'), id)));
+    root.prepend(bar);
+  });
+  document.querySelectorAll('.chart-wrap').forEach(w => {
+    const cv = w.querySelector('canvas');
+    if (cv) { w.style.position = 'relative'; w.append(button('PNG', () => chartPng(cv), 'exp-mini')); }
+  });
+  const map = $('upload-map');
+  map.parentElement.style.position = 'relative';
+  map.parentElement.append(button('Map PNG', () => elementPng(map, 'sampling_map'), 'exp-mini'));
 })();
-
 </script>
 </body>
 </html>
